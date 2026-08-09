@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Minibotix Invoice Generator</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #eef2f7;
+        color: #172033;
+        padding: 30px;
+    }
+
+    .app {
+        max-width: 1150px;
+        margin: auto;
+    }
+
+    /* ---------------- HEADER ---------------- */
+
+    .app-header {
+        background: #111827;
+        color: white;
+        padding: 22px 28px;
+        border-radius: 18px 18px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .brand img {
+        width: 55px;
+        height: 55px;
+        object-fit: contain;
+        background: white;
+        border-radius: 10px;
+        padding: 5px;
+    }
+
+    .brand h1 {
+        font-size: 22px;
+    }
+
+    .brand p {
+        color: #aeb8c8;
+        margin-top: 4px;
+        font-size: 13px;
+    }
+
+    .invoice-badge {
+        text-align: right;
+    }
+
+    .invoice-badge strong {
+        display: block;
+        font-size: 18px;
+    }
+
+    .invoice-badge span {
+        color: #aeb8c8;
+        font-size: 13px;
+    }
+
+    /* ---------------- FORM ---------------- */
+
+    .editor {
+        background: white;
+        padding: 30px;
+        border-radius: 0 0 18px 18px;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.08);
+    }
+
+    .section-title {
+        font-size: 17px;
+        font-weight: bold;
+        margin-bottom: 16px;
+        color: #111827;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .field label {
+        font-size: 13px;
+        font-weight: bold;
+        color: #526071;
+    }
+
+    .field input,
+    .field textarea {
+        width: 100%;
+        border: 1px solid #d6dce5;
+        border-radius: 9px;
+        padding: 12px;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    /* ---------------- ITEMS ---------------- */
+
+    .items-section {
+        margin-top: 10px;
+    }
+
+    .items-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+
+    .items-table th {
+        background: #f4f6f9;
+        color: #4b5563;
+        padding: 12px;
+        text-align: left;
+        font-size: 13px;
+    }
+
+    .items-table td {
+        padding: 9px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .items-table input {
+        width: 100%;
+        border: 1px solid #d9dee7;
+        padding: 10px;
+        border-radius: 7px;
+    }
+
+    .amount-cell {
+        font-weight: bold;
+        white-space: nowrap;
+    }
+
+    .delete-btn {
+        background: #fee2e2;
+        color: #dc2626;
+        border: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 17px;
+    }
+
+    .delete-btn:hover {
+        background: #fecaca;
+    }
+
+    .add-btn {
+        margin-top: 15px;
+        background: #eef4ff;
+        color: #2563eb;
+        border: 1px solid #cbdcff;
+        padding: 11px 17px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .add-btn:hover {
+        background: #dce9ff;
+    }
+
+    /* ---------------- TOTALS ---------------- */
+
+    .bottom-area {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 35px;
+        margin-top: 30px;
+    }
+
+    .notes {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .totals {
+        border: 1px solid #e1e6ed;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 13px;
+        color: #596579;
+    }
+
+    .total-row.discount {
+        color: #dc2626;
+    }
+
+    .grand-total {
+        border-top: 2px solid #172033;
+        padding-top: 15px;
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        font-size: 21px;
+        font-weight: bold;
+        color: #111827;
+    }
+
+    /* ---------------- QR ---------------- */
+
+    .payment-section {
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 12px;
+        background: #f8fafc;
+        display: flex;
+        gap: 25px;
+        align-items: center;
+    }
+
+    .payment-section img {
+        width: 145px;
+        height: 145px;
+        object-fit: contain;
+        background: white;
+        padding: 8px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+    }
+
+    .payment-info h3 {
+        margin-bottom: 8px;
+    }
+
+    .payment-info p {
+        color: #667085;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* ---------------- BUTTONS ---------------- */
+
+    .actions {
+        margin-top: 30px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
+    .action-btn {
+        border: none;
+        padding: 13px 22px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .reset-btn {
+        background: #eef0f3;
+        color: #374151;
+    }
+
+    .print-btn {
+        background: #111827;
+        color: white;
+    }
+
+    .print-btn:hover {
+        background: #000;
+    }
+
+    /* ---------------- PRINT BILL ---------------- */
+
+    .print-only {
+        display: none;
+    }
+
+    @media(max-width: 800px) {
+
+        body {
+            padding: 10px;
+        }
+
+        .app-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .invoice-badge {
+            text-align: left;
+        }
+
+        .grid {
+            grid-template-columns: 1fr;
+        }
+
+        .bottom-area {
+            grid-template-columns: 1fr;
+        }
+
+        .editor {
+            padding: 18px;
+        }
+
+        .payment-section {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    /* ---------------- PRINT ---------------- */
+
+    @media print {
+
+        body {
+            background: white;
+            padding: 0;
+        }
+
+        .app-header,
+        .editor {
+            display: none !important;
+        }
+
+        .print-only {
+            display: block;
+        }
+
+        .print-page {
+            width: 210mm;
+            min-height: 297mm;
+            margin: auto;
+            padding: 18mm;
+            color: #111827;
+        }
+
+        .print-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #111827;
+            padding-bottom: 18px;
+        }
+
+        .print-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .company-info {
+            display: flex;
+            gap: 15px;
+        }
+
+        .company-info h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        .company-info p {
+            font-size: 12px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .invoice-info {
+            text-align: right;
+        }
+
+        .invoice-info h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .invoice-info p {
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .bill-to {
+            margin-top: 25px;
+            margin-bottom: 25px;
+        }
+
+        .bill-to-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #777;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .bill-to h3 {
+            font-size: 17px;
+            margin-bottom: 4px;
+        }
+
+        .bill-to p {
+            font-size: 12px;
+            white-space: pre-line;
+            line-height: 1.5;
+        }
+
+        .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .print-table th {
+            background: #111827;
+            color: white;
+            padding: 10px;
+            font-size: 11px;
+            text-align: left;
+        }
+
+        .print-table td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            font-size: 12px;
+        }
+
+        .print-total-area {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .print-totals {
+            width: 280px;
+        }
+
+        .print-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 12px;
+        }
+
+        .print-grand-total {
+            border-top: 2px solid #111827;
+            margin-top: 5px;
+            padding-top: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .print-payment {
+            margin-top: 40px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-top: 1px solid #ddd;
+            padding-top: 20px;
+        }
+
+        .print-payment img {
+            width: 120px;
+            height: 120px;
+        }
+
+        .print-payment h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .print-payment p {
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .print-footer {
+            margin-top: 50px;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+            text-align: center;
+            font-size: 10px;
+            color: #777;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- APPLICATION HEADER -->
+
+    <div class="app-header">
+
+        <div class="brand">
+
+            <img src="logo.svg" alt="Minibotix Logo">
+
+            <div>
+                <h1>Minibotix Invoice Generator</h1>
+                <p>Order & Payment Bill System</p>
+            </div>
+
+        </div>
+
+        <div class="invoice-badge">
+            <strong id="headerInvoiceNo">INV-0001</strong>
+            <span id="headerDate"></span>
+        </div>
+
+    </div>
+
+
+    <!-- EDITOR -->
+
+    <div class="editor">
+
+        <div class="section-title">
+            Invoice Details
+        </div>
+
+        <div class="grid">
+
+            <div class="field">
+                <label>Invoice Number</label>
+                <input
+                    type="text"
+                    id="invoiceNo"
+                    value="INV-0001"
+                    oninput="updateInvoiceHeader()"
+                >
+            </div>
+
+            <div class="field">
+                <label>Invoice Date</label>
+                <input
+                    type="date"
+                    id="invoiceDate"
+                >
+            </div>
+
+            <div class="field">
+                <label>Customer / Organization</label>
+                <input
+                    type="text"
+                    id="customerName"
+                    value="Kurinji Women Kulu"
+                    placeholder="Customer name"
+                >
+            </div>
+
+            <div class="field">
+                <label>Contact Number</label>
+                <input
+                    type="text"
+                    id="customerPhone"
+                    placeholder="Phone number"
+                >
+            </div>
+
+            <div class="field">
+                <label>Address</label>
+                <textarea
+                    id="customerAddress"
+                    placeholder="Customer address"
+                ></textarea>
+            </div>
+
+            <div class="field">
+                <label>GSTIN (Optional)</label>
+                <input
+                    type="text"
+                    id="gstin"
+                    placeholder="GSTIN if applicable"
+                >
+            </div>
+
+        </div>
+
+
+        <!-- ITEMS -->
+
+        <div class="items-section">
+
+            <div class="section-title">
+                Order Items
+            </div>
+
+            <div class="items-table-wrapper">
+
+                <table class="items-table">
+
+                    <thead>
+
+                        <tr>
+                            <th style="width:45%">Item / Service</th>
+                            <th style="width:15%">Qty</th>
+                            <th style="width:20%">Unit Price</th>
+                            <th style="width:15%">Amount</th>
+                            <th style="width:5%"></th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="itemsBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <button
+                class="add-btn"
+                onclick="addItem()"
+            >
+                + Add Item
+            </button>
+
+        </div>
+
+
+        <!-- TOTALS -->
+
+        <div class="bottom-area">
+
+            <div class="notes">
+
+                <div class="section-title">
+                    Notes
+                </div>
+
+                <textarea
+                    id="notes"
+                    placeholder="Example: Thank you for your order..."
+                >Thank you for choosing Minibotix.</textarea>
+
+            </div>
+
+
+            <div class="totals">
+
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <strong id="subtotal">₹0.00</strong>
+                </div>
+
+                <div class="total-row discount">
+                    <span>Discount</span>
+                    <span>
+                        ₹
+                        <input
+                            id="discount"
+                            type="number"
+                            value="0"
+                            min="0"
+                            style="
+                            width:100px;
+                            padding:6px;
+                            border:1px solid #ddd;
+                            border-radius:5px;
+                            "
+                            oninput="calculateTotal()"
+                        >
+                    </span>
+                </div>
+
+                <div class="grand-total">
+                    <span>Grand Total</span>
+                    <span id="grandTotal">₹0.00</span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PAYMENT -->
+
+        <div class="payment-section">
+
+            <img
+                src="payment-qr.png"
+                alt="Payment QR Code"
+            >
+
+            <div class="payment-info">
+
+                <h3>Scan & Pay</h3>
+
+                <p>
+                    Scan the QR code using any supported UPI payment
+                    application to make the payment.
+                </p>
+
+                <p style="margin-top:8px;">
+                    <strong>Payment:</strong> UPI / Bank Transfer
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACTIONS -->
+
+        <div class="actions">
+
+            <button
+                class="action-btn reset-btn"
+                onclick="resetInvoice()"
+            >
+                Reset
+            </button>
+
+            <button
+                class="action-btn print-btn"
+                onclick="generateBill()"
+            >
+                Generate & Print Bill
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- PRINT VERSION -->
+<!-- ========================================================= -->
+
+<div class="print-only">
+
+    <div class="print-page">
+
+        <div class="print-header">
+
+            <div class="company-info">
+
+                <img
+                    src="logo.svg"
+                    class="print-logo"
+                    alt="Minibotix"
+                >
+
+                <div>
+
+                    <h1>MINIBOTIX</h1>
+
+                    <p>
+                        Technology • Engineering • Innovation<br>
+                        Website: www.minibotix.shop<br>
+                        Email: hello@minibotix.shop
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="invoice-info">
+
+                <h2>INVOICE</h2>
+
+                <p>
+                    <strong>Invoice No:</strong>
+                    <span id="printInvoiceNo"></span>
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    <span id="printDate"></span>
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="bill-to">
+
+            <div class="bill-to-title">
+                Bill To
+            </div>
+
+            <h3 id="printCustomer"></h3>
+
+            <p id="printCustomerDetails"></p>
+
+        </div>
+
+
+        <table class="print-table">
+
+            <thead>
+
+                <tr>
+                    <th style="width:50%">Description</th>
+                    <th style="width:12%">Qty</th>
+                    <th style="width:18%">Unit Price</th>
+                    <th style="width:20%">Amount</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="printItems">
+
+            </tbody>
+
+        </table>
+
+
+        <div class="print-total-area">
+
+            <div class="print-totals">
+
+                <div class="print-total-row">
+                    <span>Subtotal</span>
+                    <strong id="printSubtotal"></strong>
+                </div>
+
+                <div class="print-total-row">
+                    <span>Discount</span>
+                    <strong id="printDiscount"></strong>
+                </div>
+
+                <div class="print-grand-total">
+                    <span>Total</span>
+                    <span id="printGrandTotal"></span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="print-payment">
+
+            <img
+                src="payment-qr.png"
+                alt="Payment QR"
+            >
+
+            <div>
+
+                <h3>Payment Information</h3>
+
+                <p>
+                    Scan the QR code to make payment via UPI.
+                </p>
+
+                <p>
+                    Please retain this invoice for your records.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="print-footer">
+
+            <p id="printNotes"></p>
+
+            <br>
+
+            <p>
+                Thank you for choosing Minibotix.
+            </p>
+
+            <p>
+                www.minibotix.shop • hello@minibotix.shop
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================================================
+       INITIAL SETTINGS
+       ========================================================= */
+
+    const today = new Date();
+
+    document.getElementById("invoiceDate").value =
+        today.toISOString().split("T")[0];
+
+    document.getElementById("headerDate").textContent =
+        formatDate(today);
+
+
+    /* =========================================================
+       FORMAT CURRENCY
+       ========================================================= */
+
+    function money(value) {
+
+        return new Intl.NumberFormat(
+            "en-IN",
+            {
+                style: "currency",
+                currency: "INR",
+                minimumFractionDigits: 2
+            }
+        ).format(value);
+
+    }
+
+
+    /* =========================================================
+       FORMAT DATE
+       ========================================================= */
+
+    function formatDate(date) {
+
+        return new Intl.DateTimeFormat(
+            "en-IN",
+            {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            }
+        ).format(date);
+
+    }
+
+
+    /* =========================================================
+       ADD ITEM
+       ========================================================= */
+
+    function addItem(
+        name = "",
+        qty = 1,
+        price = 0
+    ) {
+
+        const tbody =
+            document.getElementById("itemsBody");
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+
+            <td>
+                <input
+                    type="text"
+                    class="item-name"
+                    placeholder="Item name"
+                    value="${name}"
+                >
+            </td>
+
+            <td>
+                <input
+                    type="number"
+                    class="item-qty"
+                    min="0"
+                    value="${qty}"
+                    oninput="calculateTotal()"
+                >
+            </td>
+
+            <td>
+                <input
+                    type="number"
+                    class="item-price"
+                    min="0"
+                    step="0.01"
+                    value="${price}"
+                    oninput="calculateTotal()"
+                >
+            </td>
+
+            <td class="amount-cell">
+                ₹0.00
+            </td>
+
+            <td>
+                <button
+                    class="delete-btn"
+                    onclick="removeItem(this)"
+                >
+                    ×
+                </button>
+            </td>
+
+        `;
+
+        tbody.appendChild(row);
+
+        calculateTotal();
+
+    }
+
+
+    /* =========================================================
+       REMOVE ITEM
+       ========================================================= */
+
+    function removeItem(button) {
+
+        const row =
+            button.closest("tr");
+
+        row.remove();
+
+        calculateTotal();
+
+    }
+
+
+    /* =========================================================
+       CALCULATE TOTAL
+       ========================================================= */
+
+    function calculateTotal() {
+
+        const rows =
+            document.querySelectorAll(
+                "#itemsBody tr"
+            );
+
+        let subtotal = 0;
+
+        rows.forEach(row => {
+
+            const qty =
+                parseFloat(
+                    row.querySelector(".item-qty").value
+                ) || 0;
+
+            const price =
+                parseFloat(
+                    row.querySelector(".item-price").value
+                ) || 0;
+
+            const amount =
+                qty * price;
+
+            row.querySelector(
+                ".amount-cell"
+            ).textContent = money(amount);
+
+            subtotal += amount;
+
+        });
+
+
+        const discount =
+            parseFloat(
+                document.getElementById("discount").value
+            ) || 0;
+
+
+        const grandTotal =
+            Math.max(
+                0,
+                subtotal - discount
+            );
+
+
+        document.getElementById(
+            "subtotal"
+        ).textContent = money(subtotal);
+
+
+        document.getElementById(
+            "grandTotal"
+        ).textContent = money(grandTotal);
+
+    }
+
+
+    /* =========================================================
+       HEADER UPDATE
+       ========================================================= */
+
+    function updateInvoiceHeader() {
+
+        const invoice =
+            document.getElementById(
+                "invoiceNo"
+            ).value;
+
+        document.getElementById(
+            "headerInvoiceNo"
+        ).textContent = invoice;
+
+    }
+
+
+    /* =========================================================
+       GENERATE BILL
+       ========================================================= */
+
+    function generateBill() {
+
+        const invoiceNo =
+            document.getElementById(
+                "invoiceNo"
+            ).value;
+
+        const invoiceDate =
+            document.getElementById(
+                "invoiceDate"
+            ).value;
+
+        const customer =
+            document.getElementById(
+                "customerName"
+            ).value;
+
+        const phone =
+            document.getElementById(
+                "customerPhone"
+            ).value;
+
+        const address =
+            document.getElementById(
+                "customerAddress"
+            ).value;
+
+        const gstin =
+            document.getElementById(
+                "gstin"
+            ).value;
+
+        const notes =
+            document.getElementById(
+                "notes"
+            ).value;
+
+
+        /* PRINT BASIC DETAILS */
+
+        document.getElementById(
+            "printInvoiceNo"
+        ).textContent = invoiceNo;
+
+
+        document.getElementById(
+            "printDate"
+        ).textContent =
+            formatDate(
+                new Date(invoiceDate + "T00:00:00")
+            );
+
+
+        document.getElementById(
+            "printCustomer"
+        ).textContent = customer;
+
+
+        let customerDetails = "";
+
+        if (phone) {
+            customerDetails +=
+                "Phone: " + phone + "\n";
+        }
+
+        if (address) {
+            customerDetails +=
+                address + "\n";
+        }
+
+        if (gstin) {
+            customerDetails +=
+                "GSTIN: " + gstin;
+        }
+
+
+        document.getElementById(
+            "printCustomerDetails"
+        ).textContent =
+            customerDetails;
+
+
+        /* PRINT ITEMS */
+
+        const printItems =
+            document.getElementById(
+                "printItems"
+            );
+
+        printItems.innerHTML = "";
+
+
+        const rows =
+            document.querySelectorAll(
+                "#itemsBody tr"
+            );
+
+
+        let subtotal = 0;
+
+
+        rows.forEach(row => {
+
+            const name =
+                row.querySelector(
+                    ".item-name"
+                ).value || "Item";
+
+            const qty =
+                parseFloat(
+                    row.querySelector(
+                        ".item-qty"
+                    ).value
+                ) || 0;
+
+            const price =
+                parseFloat(
+                    row.querySelector(
+                        ".item-price"
+                    ).value
+                ) || 0;
+
+            const amount =
+                qty * price;
+
+            subtotal += amount;
+
+
+            const tr =
+                document.createElement("tr");
+
+
+            tr.innerHTML = `
+
+                <td>${escapeHTML(name)}</td>
+
+                <td>${qty}</td>
+
+                <td>${money(price)}</td>
+
+                <td>${money(amount)}</td>
+
+            `;
+
+
+            printItems.appendChild(tr);
+
+        });
+
+
+        const discount =
+            parseFloat(
+                document.getElementById(
+                    "discount"
+                ).value
+            ) || 0;
+
+
+        const grandTotal =
+            Math.max(
+                0,
+                subtotal - discount
+            );
+
+
+        document.getElementById(
+            "printSubtotal"
+        ).textContent =
+            money(subtotal);
+
+
+        document.getElementById(
+            "printDiscount"
+        ).textContent =
+            "-" + money(discount);
+
+
+        document.getElementById(
+            "printGrandTotal"
+        ).textContent =
+            money(grandTotal);
+
+
+        document.getElementById(
+            "printNotes"
+        ).textContent =
+            notes;
+
+
+        calculateTotal();
+
+        window.print();
+
+    }
+
+
+    /* =========================================================
+       HTML ESCAPE
+       ========================================================= */
+
+    function escapeHTML(text) {
+
+        return text
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+
+    }
+
+
+    /* =========================================================
+       RESET
+       ========================================================= */
+
+    function resetInvoice() {
+
+        if (
+            !confirm(
+                "Reset this invoice?"
+            )
+        ) {
+            return;
+        }
+
+
+        document.getElementById(
+            "invoiceNo"
+        ).value = "INV-0001";
+
+
+        document.getElementById(
+            "customerName"
+        ).value =
+            "Kurinji Women Kulu";
+
+
+        document.getElementById(
+            "customerPhone"
+        ).value = "";
+
+
+        document.getElementById(
+            "customerAddress"
+        ).value = "";
+
+
+        document.getElementById(
+            "gstin"
+        ).value = "";
+
+
+        document.getElementById(
+            "discount"
+        ).value = 0;
+
+
+        document.getElementById(
+            "notes"
+        ).value =
+            "Thank you for choosing Minibotix.";
+
+
+        document.getElementById(
+            "itemsBody"
+        ).innerHTML = "";
+
+
+        addItem();
+
+        updateInvoiceHeader();
+
+    }
+
+
+    /* =========================================================
+       START WITH ONE ITEM
+       ========================================================= */
+
+    addItem(
+        "Trophy",
+        1,
+        0
+    );
+
+    addItem(
+        "Medal",
+        1,
+        0
+    );
+
+
+    /* =========================================================
+       INITIAL CALCULATION
+       ========================================================= */
+
+    calculateTotal();
+
+</script>
+
+</body>
+</html>
