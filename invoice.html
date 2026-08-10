@@ -3,854 +3,771 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Minibotix Invoice Generator</title>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+:root{
+    --bg:#020b16;
+    --panel:#071a2e;
+    --panel2:#0b223b;
+    --border:#174b73;
+    --cyan:#00bfff;
+    --mint:#00e6a8;
+    --orange:#ff8a30;
+    --text:#eaf4ff;
+    --muted:#7892aa;
+    --danger:#ff4d5e;
 }
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f1f3f5;
-    color: #111;
-    padding: 30px;
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{overflow:hidden}
+
+.app{
+    display:grid;
+    grid-template-columns:500px 1fr;
+    width:100vw;
+    height:100vh;
 }
 
-/* =====================================================
-   APP
-===================================================== */
+/* ================= LEFT EDITOR ================= */
 
-.app {
-    max-width: 1100px;
-    margin: auto;
+.editor{
+    height:100vh;
+    overflow-y:auto;
+    background:
+      radial-gradient(circle at 20% 10%,rgba(0,191,255,.08),transparent 28%),
+      #06172a;
+    border-right:1px solid #123b5b;
 }
 
-.editor {
-    background: #fff;
-    border-radius: 14px;
-    padding: 28px;
-    box-shadow: 0 10px 35px rgba(0,0,0,.08);
+.brandbar{
+    position:sticky;
+    top:0;
+    z-index:10;
+    background:rgba(4,17,31,.96);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid #123b5b;
+    padding:20px 25px 15px;
 }
 
-.editor-header {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid #ddd;
-    margin-bottom: 25px;
+.brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
 }
 
-.editor-header img {
-    width: 55px;
-    height: 55px;
-    object-fit: contain;
+.logo{
+    width:92px;
+    height:52px;
+    object-fit:contain;
+    background:#fff;
+    border-radius:3px;
 }
 
-.editor-header h1 {
-    font-size: 22px;
+.brand h1{
+    margin:0;
+    font-size:22px;
+    letter-spacing:.3px;
 }
 
-.editor-header p {
-    color: #777;
-    font-size: 13px;
-    margin-top: 4px;
+.brand p{
+    margin:4px 0 0;
+    color:var(--cyan);
+    font-size:13px;
+    font-weight:600;
 }
 
-/* =====================================================
-   FORM
-===================================================== */
-
-.section-title {
-    font-size: 16px;
-    font-weight: 700;
-    margin-bottom: 15px;
+.presets{
+    margin-top:16px;
 }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    margin-bottom: 28px;
+.preset-title{
+    color:#8da7bf;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.5px;
+    margin-bottom:9px;
 }
 
-.field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.preset-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
 }
 
-.field label {
-    font-size: 12px;
-    font-weight: 700;
-    color: #555;
+button{
+    font:inherit;
 }
 
-.field input,
-.field textarea {
-    border: 1px solid #d5d5d5;
-    border-radius: 7px;
-    padding: 11px;
-    font-size: 14px;
-    outline: none;
-    background: #fff;
+.preset{
+    border:1px solid #245a82;
+    background:#0b2743;
+    color:#a9c8e3;
+    padding:7px 11px;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:12px;
 }
 
-.field input:focus,
-.field textarea:focus {
-    border-color: #111;
+.preset:hover,.preset.active{
+    color:#fff;
+    border-color:var(--cyan);
+    box-shadow:0 0 12px rgba(0,191,255,.15);
 }
 
-.field textarea {
-    resize: vertical;
-    min-height: 70px;
+.form{
+    padding:18px 25px 60px;
 }
 
-/* =====================================================
-   ITEMS
-===================================================== */
-
-.items-wrapper {
-    overflow-x: auto;
+.section{
+    border:1px solid #1a527c;
+    background:rgba(9,31,54,.9);
+    border-radius:6px;
+    padding:16px;
+    margin-bottom:16px;
 }
 
-.items-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 700px;
+.section h2{
+    color:var(--cyan);
+    font-size:14px;
+    letter-spacing:.4px;
+    margin:0 0 14px;
 }
 
-.items-table th {
-    background: #f5f5f5;
-    text-align: left;
-    padding: 11px;
-    font-size: 12px;
-    border-bottom: 1px solid #222;
+.grid2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
 }
 
-.items-table td {
-    padding: 8px;
-    border-bottom: 1px solid #e5e5e5;
+.field{
+    margin-bottom:12px;
 }
 
-.items-table input {
-    width: 100%;
-    padding: 9px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
+.field:last-child{margin-bottom:0}
+
+label{
+    display:block;
+    color:#87a2ba;
+    font-size:11px;
+    margin-bottom:6px;
 }
 
-.amount {
-    font-weight: bold;
-    white-space: nowrap;
+input,textarea,select{
+    width:100%;
+    border:1px solid #1b4d70;
+    background:#041426;
+    color:#e9f4ff;
+    border-radius:5px;
+    padding:10px 11px;
+    outline:none;
+    font-size:13px;
 }
 
-.remove-btn {
-    border: none;
-    background: #eee;
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 17px;
+input:focus,textarea:focus,select:focus{
+    border-color:var(--cyan);
+    box-shadow:0 0 0 2px rgba(0,191,255,.08);
 }
 
-.remove-btn:hover {
-    background: #ddd;
+textarea{
+    min-height:72px;
+    resize:vertical;
 }
 
-.add-btn {
-    margin-top: 14px;
-    padding: 10px 16px;
-    background: #111;
-    color: #fff;
-    border: none;
-    border-radius: 7px;
-    cursor: pointer;
-    font-weight: 600;
+.items{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
 }
 
-/* =====================================================
-   TOTAL / DISCOUNT
-===================================================== */
-
-.summary {
-    display: grid;
-    grid-template-columns: 1fr 330px;
-    gap: 35px;
-    margin-top: 30px;
+.item{
+    border:1px solid #174a70;
+    background:#071d34;
+    border-radius:5px;
+    padding:12px;
+    position:relative;
 }
 
-.notes-box {
-    background: #f7f7f7;
-    border-radius: 9px;
-    padding: 18px;
+.item-top{
+    display:grid;
+    grid-template-columns:1fr 28px;
+    gap:8px;
+    margin-bottom:10px;
 }
 
-.notes-box textarea {
-    width: 100%;
-    min-height: 90px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    padding: 10px;
-    resize: vertical;
+.item-name{
+    font-size:15px;
 }
 
-.totals-box {
-    border-top: 1px solid #111;
-    padding-top: 15px;
+.delete{
+    border:0;
+    background:transparent;
+    color:var(--danger);
+    cursor:pointer;
+    font-size:18px;
 }
 
-.total-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 7px 0;
-    font-size: 14px;
+.item-bottom{
+    display:grid;
+    grid-template-columns:1fr 1.3fr auto;
+    gap:8px;
+    align-items:end;
 }
 
-.discount-row {
-    color: #c62828;
+.service{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:#9ab2c8;
+    font-size:11px;
+    padding-bottom:10px;
 }
 
-.discount-input {
-    width: 110px;
-    padding: 6px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
+.service input{
+    width:auto;
+    accent-color:var(--mint);
 }
 
-.grand-total {
-    border-top: 2px solid #111;
-    margin-top: 8px;
-    padding-top: 13px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 20px;
-    font-weight: 700;
+.add{
+    margin-top:11px;
+    width:100%;
+    padding:10px;
+    border:1px dashed #28698f;
+    color:var(--cyan);
+    background:#09243d;
+    border-radius:5px;
+    cursor:pointer;
 }
 
-/* =====================================================
-   ACTIONS
-===================================================== */
-
-.actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 28px;
+.financial-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
 }
 
-.btn {
-    border: none;
-    padding: 12px 20px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-weight: 700;
+.actions{
+    display:grid;
+    grid-template-columns:1fr 1.4fr;
+    gap:10px;
 }
 
-.reset-btn {
-    background: #eee;
-    color: #222;
+.action{
+    padding:12px;
+    border-radius:5px;
+    cursor:pointer;
+    border:1px solid #285b7d;
+    background:#0b2945;
+    color:#cfe5f8;
+    font-weight:700;
 }
 
-.print-btn {
-    background: #111;
-    color: #fff;
+.action.primary{
+    border-color:var(--cyan);
+    background:linear-gradient(90deg,#008dc0,#00bfff);
+    color:#00101a;
 }
 
-.print-btn:hover {
-    background: #333;
+.action:hover{filter:brightness(1.1)}
+
+.status-note{
+    font-size:11px;
+    color:#718ca5;
+    line-height:1.5;
 }
 
-/* =====================================================
-   PRINT BILL
-===================================================== */
+/* ================= RIGHT PREVIEW ================= */
 
-.print-only {
-    display: none;
+.preview-area{
+    height:100vh;
+    overflow:auto;
+    position:relative;
+    background:
+      radial-gradient(circle at 10px 10px,rgba(0,191,255,.16) 1px,transparent 1.5px) 0 0/28px 28px,
+      #020b16;
 }
 
-@media print {
-
-    @page {
-        size: A4;
-        margin: 0;
-    }
-
-    body {
-        padding: 0;
-        background: white;
-    }
-
-    .app {
-        display: none !important;
-    }
-
-    .print-only {
-        display: block;
-    }
-
-    .invoice-page {
-        width: 210mm;
-        min-height: 297mm;
-        padding: 18mm 16mm;
-        margin: auto;
-        background: white;
-        color: #111;
-    }
-
-    /* =================================================
-       HEADER
-    ================================================= */
-
-    .invoice-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        border-bottom: 1.5px solid #111;
-        padding-bottom: 15px;
-    }
-
-    .company {
-        display: flex;
-        align-items: flex-start;
-        gap: 13px;
-    }
-
-    .company-logo {
-        width: 62px;
-        height: 62px;
-        object-fit: contain;
-    }
-
-    .company-name {
-        font-size: 22px;
-        font-weight: 800;
-        letter-spacing: .5px;
-        margin-bottom: 4px;
-    }
-
-    .company-details {
-        font-size: 10px;
-        line-height: 1.6;
-        color: #333;
-    }
-
-    .invoice-title {
-        text-align: right;
-    }
-
-    .invoice-title h1 {
-        font-size: 42px;
-        font-weight: 700;
-        line-height: 1;
-        margin-bottom: 8px;
-    }
-
-    .invoice-meta {
-        font-size: 10px;
-        line-height: 1.7;
-    }
-
-    /* =================================================
-       PAID BADGE
-    ================================================= */
-
-    .paid-badge {
-        display: inline-block;
-        border: 1.5px solid #111;
-        padding: 3px 10px;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        margin-top: 5px;
-    }
-
-    /* =================================================
-       BILL TO
-    ================================================= */
-
-    .bill-to {
-        margin-top: 18px;
-        margin-bottom: 25px;
-    }
-
-    .bill-to-title {
-        font-size: 14px;
-        font-weight: 700;
-        margin-bottom: 10px;
-    }
-
-    .customer-name {
-        font-size: 13px;
-        font-weight: 700;
-        margin-bottom: 4px;
-    }
-
-    .customer-details {
-        font-size: 10px;
-        line-height: 1.6;
-        white-space: pre-line;
-    }
-
-    /* =================================================
-       ITEMS TABLE
-    ================================================= */
-
-    .invoice-items {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 8px;
-    }
-
-    .invoice-items th {
-        border-top: 1.5px solid #111;
-        border-bottom: 1.5px solid #111;
-        padding: 8px 5px;
-        text-align: left;
-        font-size: 11px;
-    }
-
-    .invoice-items td {
-        padding: 8px 5px;
-        font-size: 10px;
-        vertical-align: top;
-    }
-
-    .invoice-items tbody tr:last-child td {
-        padding-bottom: 14px;
-    }
-
-    .col-description {
-        width: 55%;
-    }
-
-    .col-price {
-        width: 20%;
-    }
-
-    .col-subtotal {
-        width: 25%;
-        text-align: right !important;
-    }
-
-    /* =================================================
-       TOTALS
-    ================================================= */
-
-    .total-section {
-        border-top: 1.5px solid #111;
-        border-bottom: 1.5px solid #111;
-        padding: 10px 0;
-        margin-top: 3px;
-    }
-
-    .invoice-total-row {
-        display: grid;
-        grid-template-columns: 55% 20% 25%;
-        font-size: 11px;
-        padding: 5px 5px;
-    }
-
-    .invoice-total-row span:last-child {
-        text-align: right;
-    }
-
-    .invoice-grand {
-        font-size: 14px;
-        font-weight: 700;
-        padding-top: 8px;
-        margin-top: 5px;
-        border-top: 1px solid #111;
-    }
-
-    /* =================================================
-       FOOTER / CONTACT
-    ================================================= */
-
-    .footer-area {
-        margin-top: 30px;
-        border-bottom: 1px solid #111;
-        padding-bottom: 22px;
-    }
-
-    .footer-columns {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 30px;
-    }
-
-    .footer-title {
-        font-size: 10px;
-        font-weight: 700;
-        margin-bottom: 7px;
-    }
-
-    .footer-text {
-        font-size: 9px;
-        line-height: 1.7;
-    }
-
-    .website {
-        font-weight: 700;
-    }
-
-    .thank-you {
-        text-align: center;
-        margin-top: 25px;
-        font-size: 10px;
-        color: #555;
-    }
-
+.previewbar{
+    position:sticky;
+    top:0;
+    z-index:20;
+    height:52px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 18px;
+    background:rgba(4,16,29,.95);
+    border-bottom:1px solid #143d5b;
+    backdrop-filter:blur(10px);
 }
 
-/* =====================================================
-   MOBILE
-===================================================== */
+.preview-title{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    color:#b8d0e3;
+    font-size:14px;
+    font-weight:600;
+}
 
-@media(max-width: 750px) {
+.dot{
+    width:8px;
+    height:8px;
+    background:var(--mint);
+    border-radius:50%;
+    box-shadow:0 0 12px var(--mint);
+}
 
-    body {
-        padding: 10px;
+.zoom{
+    display:flex;
+    align-items:center;
+    gap:7px;
+}
+
+.zoom button{
+    width:31px;
+    height:31px;
+    border:1px solid #2a5373;
+    background:#0a2038;
+    color:#dcefff;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.zoom span{
+    color:#8fa8bf;
+    font-size:12px;
+    min-width:36px;
+    text-align:center;
+}
+
+.preview{
+    min-height:calc(100vh - 52px);
+    padding:26px 40px 70px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+}
+
+.paper{
+    width:794px;
+    min-height:1123px;
+    background:#fff;
+    color:#111;
+    box-shadow:0 20px 70px rgba(0,0,0,.55);
+    transform-origin:top center;
+    padding:45px 48px 38px;
+    position:relative;
+    overflow:hidden;
+}
+
+/* subtle logo watermark */
+.paper-watermark{
+    position:absolute;
+    width:340px;
+    height:340px;
+    object-fit:contain;
+    opacity:.035;
+    left:50%;
+    top:48%;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+}
+
+.invoice-content{
+    position:relative;
+    z-index:1;
+}
+
+.invoice-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:30px;
+    padding-bottom:14px;
+    border-bottom:2px solid #0a263d;
+}
+
+.company{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+}
+
+.company-logo{
+    width:76px;
+    height:53px;
+    object-fit:contain;
+}
+
+.company-name{
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:.3px;
+}
+
+.company-tag{
+    margin-top:3px;
+    font-size:7px;
+    font-weight:700;
+    color:#00a8df;
+    letter-spacing:.3px;
+}
+
+.company-contact{
+    margin-top:5px;
+    font-size:7px;
+    color:#4d6170;
+    line-height:1.5;
+}
+
+.invoice-title{
+    text-align:right;
+}
+
+.invoice-title h1{
+    margin:0;
+    font-size:25px;
+    letter-spacing:.5px;
+}
+
+.meta{
+    margin-top:6px;
+    font-size:8px;
+    color:#53616c;
+    line-height:1.7;
+}
+
+.paid{
+    display:inline-block;
+    margin-top:5px;
+    border:1px solid #00b889;
+    color:#008a68;
+    background:#eafff8;
+    border-radius:12px;
+    padding:2px 8px;
+    font-size:7px;
+    font-weight:800;
+    letter-spacing:.4px;
+}
+
+.accent-line{
+    height:3px;
+    background:linear-gradient(90deg,#00bfff,#00e6a8);
+    margin-top:8px;
+}
+
+.info-row{
+    display:grid;
+    grid-template-columns:1.35fr .85fr;
+    gap:12px;
+    margin-top:13px;
+}
+
+.info-box{
+    border:1px solid #dce5ea;
+    background:#f8fbfd;
+    border-radius:4px;
+    padding:9px 10px;
+    min-height:76px;
+}
+
+.box-title{
+    color:#009fd0;
+    font-size:7px;
+    font-weight:800;
+    letter-spacing:.5px;
+    margin-bottom:7px;
+}
+
+.customer-name{
+    font-size:10px;
+    font-weight:800;
+    margin-bottom:3px;
+}
+
+.customer-details{
+    font-size:7px;
+    color:#53616c;
+    line-height:1.55;
+    white-space:pre-line;
+}
+
+.status-line{
+    color:#008b6a;
+    font-size:8px;
+    font-weight:800;
+    margin-bottom:5px;
+}
+
+.payment-ref{
+    font-size:7px;
+    color:#5c6972;
+}
+
+.invoice-table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:12px;
+    font-size:7.5px;
+}
+
+.invoice-table th{
+    background:#071a2c;
+    color:#fff;
+    padding:7px 6px;
+    text-align:left;
+    font-size:7px;
+    letter-spacing:.25px;
+}
+
+.invoice-table td{
+    padding:7px 6px;
+    border-bottom:1px solid #e0e6ea;
+}
+
+.invoice-table tbody tr:nth-child(even){
+    background:#f7fafc;
+}
+
+.right{text-align:right!important}
+.center{text-align:center!important}
+
+.service-tag{
+    display:inline-block;
+    color:#007fbd;
+    background:#e5f7ff;
+    border:1px solid #a8e5fb;
+    border-radius:8px;
+    padding:1px 4px;
+    font-size:5.5px;
+    font-weight:800;
+    margin-left:4px;
+}
+
+.summary-row{
+    display:grid;
+    grid-template-columns:1fr 205px;
+    gap:15px;
+    margin-top:10px;
+}
+
+.notes-box,.amount-box{
+    border:1px solid #dce5ea;
+    background:#fbfdfe;
+    border-radius:4px;
+    padding:9px;
+}
+
+.amount-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:8px;
+    padding:3px 0;
+    color:#53616c;
+}
+
+.amount-row.total{
+    margin-top:4px;
+    padding-top:7px;
+    border-top:2px solid #0b2338;
+    color:#0d1720;
+    font-size:11px;
+    font-weight:800;
+}
+
+.words{
+    font-size:8px;
+    font-weight:700;
+    font-style:italic;
+    line-height:1.5;
+}
+
+.notes-text{
+    margin-top:6px;
+    font-size:7px;
+    color:#53616c;
+    line-height:1.5;
+    white-space:pre-line;
+}
+
+.bottom{
+    position:absolute;
+    left:48px;
+    right:48px;
+    bottom:36px;
+}
+
+.terms-sign{
+    display:grid;
+    grid-template-columns:1.2fr .8fr;
+    gap:30px;
+    border-top:1px solid #d5dee4;
+    padding-top:14px;
+}
+
+.terms-title,.sign-title{
+    font-size:7px;
+    font-weight:800;
+    color:#53616c;
+    letter-spacing:.4px;
+}
+
+.terms{
+    font-size:6.5px;
+    color:#64727d;
+    line-height:1.55;
+    margin-top:5px;
+}
+
+.signature{
+    text-align:right;
+}
+
+.signature-line{
+    width:130px;
+    border-bottom:1px solid #8897a1;
+    margin:19px 0 4px auto;
+}
+
+.signature-name{
+    font-size:7px;
+    font-weight:800;
+}
+
+.signature-role{
+    font-size:6px;
+    color:#65737e;
+    margin-top:2px;
+}
+
+.footer{
+    border-top:1px solid #d5dee4;
+    margin-top:11px;
+    padding-top:7px;
+    display:flex;
+    justify-content:space-between;
+    font-size:6px;
+    color:#71808a;
+}
+
+.footer strong{
+    color:#293b49;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1000px){
+    body{overflow:auto}
+    .app{
+        grid-template-columns:1fr;
+        height:auto;
+    }
+    .editor{
+        height:auto;
+        max-height:none;
+    }
+    .preview-area{
+        height:auto;
+        min-height:100vh;
+    }
+    .previewbar{position:sticky}
+    .preview{
+        overflow:hidden;
+        padding:25px 10px 60px;
+    }
+}
+
+@media(max-width:600px){
+    .grid2,.financial-grid{grid-template-columns:1fr}
+    .item-bottom{grid-template-columns:1fr 1fr}
+    .service{grid-column:1/-1}
+    .form{padding:15px}
+    .brandbar{padding:15px}
+}
+
+/* ================= PRINT ================= */
+
+@media print{
+    html,body{
+        background:#fff!important;
+        overflow:visible!important;
+        height:auto!important;
     }
 
-    .form-grid {
-        grid-template-columns: 1fr;
+    .editor,
+    .previewbar{
+        display:none!important;
     }
 
-    .summary {
-        grid-template-columns: 1fr;
+    .app{
+        display:block!important;
+        height:auto!important;
     }
 
-    .editor {
-        padding: 18px;
+    .preview-area{
+        display:block!important;
+        height:auto!important;
+        overflow:visible!important;
+        background:#fff!important;
     }
 
-    .actions {
-        flex-direction: column;
+    .preview{
+        display:block!important;
+        padding:0!important;
+        min-height:0!important;
     }
 
-    .btn {
-        width: 100%;
+    .paper{
+        width:210mm!important;
+        min-height:297mm!important;
+        box-shadow:none!important;
+        transform:none!important;
+        margin:0!important;
+        padding:17mm 17mm 14mm!important;
+    }
+
+    .bottom{
+        left:17mm!important;
+        right:17mm!important;
+        bottom:14mm!important;
+    }
+
+    @page{
+        size:A4;
+        margin:0;
     }
 }
 </style>
 </head>
 
-
 <body>
 
 <div class="app">
 
-    <div class="editor">
+    <!-- ================= EDITOR ================= -->
 
-        <!-- EDITOR HEADER -->
+    <aside class="editor">
 
-        <div class="editor-header">
+        <div class="brandbar">
 
-            <img src="logo.svg" alt="Minibotix">
-
-            <div>
-                <h1>Minibotix Invoice Generator</h1>
-                <p>Paid Order Billing System</p>
-            </div>
-
-        </div>
-
-
-        <!-- BASIC DETAILS -->
-
-        <div class="section-title">
-            Invoice Details
-        </div>
-
-        <div class="form-grid">
-
-            <div class="field">
-                <label>Invoice Number</label>
-
-                <input
-                    type="text"
-                    id="invoiceNo"
-                    value="MBX-2026-0001"
-                >
-            </div>
-
-
-            <div class="field">
-                <label>Invoice Date</label>
-
-                <input
-                    type="date"
-                    id="invoiceDate"
-                >
-            </div>
-
-
-            <div class="field">
-                <label>Customer / Organization</label>
-
-                <input
-                    type="text"
-                    id="customerName"
-                    value="Kurinji Women Kulu"
-                >
-            </div>
-
-
-            <div class="field">
-                <label>Phone Number</label>
-
-                <input
-                    type="text"
-                    id="customerPhone"
-                    placeholder="+91 XXXXX XXXXX"
-                >
-            </div>
-
-
-            <div class="field">
-                <label>Address</label>
-
-                <textarea
-                    id="customerAddress"
-                    placeholder="Customer address"
-                ></textarea>
-            </div>
-
-
-            <div class="field">
-                <label>GSTIN / Tax ID (Optional)</label>
-
-                <input
-                    type="text"
-                    id="gstin"
-                    placeholder="Optional"
-                >
-            </div>
-
-        </div>
-
-
-        <!-- ITEMS -->
-
-        <div class="section-title">
-            Order Items
-        </div>
-
-        <div class="items-wrapper">
-
-            <table class="items-table">
-
-                <thead>
-
-                    <tr>
-
-                        <th style="width:45%">
-                            Description
-                        </th>
-
-                        <th style="width:12%">
-                            Qty
-                        </th>
-
-                        <th style="width:18%">
-                            Price
-                        </th>
-
-                        <th style="width:20%">
-                            Subtotal
-                        </th>
-
-                        <th style="width:5%">
-                        </th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody id="itemsBody"></tbody>
-
-            </table>
-
-        </div>
-
-
-        <button
-            class="add-btn"
-            onclick="addItem()"
-        >
-            + Add Item
-        </button>
-
-
-        <!-- SUMMARY -->
-
-        <div class="summary">
-
-            <div class="notes-box">
-
-                <div class="section-title">
-                    Notes
-                </div>
-
-                <textarea id="notes">Payment received in full. Thank you for choosing Minibotix.</textarea>
-
-            </div>
-
-
-            <div class="totals-box">
-
-                <div class="total-row">
-
-                    <span>
-                        Subtotal
-                    </span>
-
-                    <strong id="subtotal">
-                        ₹0.00
-                    </strong>
-
-                </div>
-
-
-                <div class="total-row discount-row">
-
-                    <span>
-                        Discount
-                    </span>
-
-                    <input
-                        class="discount-input"
-                        type="number"
-                        id="discount"
-                        value="0"
-                        min="0"
-                        step="0.01"
-                        oninput="calculateTotal()"
-                    >
-
-                </div>
-
-
-                <div class="grand-total">
-
-                    <span>
-                        Total
-                    </span>
-
-                    <span id="grandTotal">
-                        ₹0.00
-                    </span>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- ACTIONS -->
-
-        <div class="actions">
-
-            <button
-                class="btn reset-btn"
-                onclick="resetInvoice()"
-            >
-                Reset
-            </button>
-
-            <button
-                class="btn print-btn"
-                onclick="generateInvoice()"
-            >
-                Generate Paid Bill
-            </button>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- =====================================================
-     PRINT VERSION
-===================================================== -->
-
-<div class="print-only">
-
-    <div class="invoice-page">
-
-        <!-- HEADER -->
-
-        <div class="invoice-header">
-
-            <div class="company">
-
-                <img
-                    src="logo.svg"
-                    class="company-logo"
-                    alt="Minibotix Logo"
-                >
+            <div class="brand">
+                <img src="logo.svg" class="logo" alt="Minibotix Logo">
 
                 <div>
-
-                    <div class="company-name">
-                        MINIBOTIX
-                    </div>
-
-                    <div class="company-details">
-
-                        Technology • Engineering • Innovation<br>
-
-                        minibotix.online<br>
-
-                        minibotix@gmail.com
-
-                    </div>
-
+                    <h1>MINIBOTIX</h1>
+                    <p>Invoice & Paid-Bill Generator</p>
                 </div>
-
             </div>
 
+            <div class="presets">
 
-            <div class="invoice-title">
+                <div class="preset-title">⚡ QUICK PRESETS</div>
 
-                <h1>
-                    Invoice
-                </h1>
-
-                <div class="invoice-meta">
-
-                    <strong>
-                        Invoice No.
-                    </strong>
-
-                    <span id="printInvoiceNo">
-                        MBX-2026-0001
-                    </span>
-
-                    <br>
-
-                    <strong>
-                        Date
-                    </strong>
-
-                    <span id="printDate">
-                    </span>
-
-                    <br>
-
-                    <span class="paid-badge">
-                        PAID
-                    </span>
-
+                <div class="preset-row">
+                    <button class="preset active" onclick="kurinjiPreset()">👥 Kurinji SHG Order</button>
+                    <button class="preset" onclick="collegePreset()">⚙ College Lab Order</button>
+                    <button class="preset" onclick="clearForm()">◈ Clear Form</button>
                 </div>
 
             </div>
@@ -858,149 +775,423 @@ body {
         </div>
 
 
-        <!-- BILL TO -->
+        <div class="form">
 
-        <div class="bill-to">
+            <!-- INVOICE -->
 
-            <div class="bill-to-title">
-                Bill To:
-            </div>
+            <section class="section">
 
-            <div
-                class="customer-name"
-                id="printCustomer"
-            >
-                Kurinji Women Kulu
-            </div>
+                <h2>▣ INVOICE DETAILS</h2>
 
-            <div
-                class="customer-details"
-                id="printCustomerDetails"
-            >
-            </div>
+                <div class="grid2">
 
-        </div>
-
-
-        <!-- ITEMS -->
-
-        <table class="invoice-items">
-
-            <thead>
-
-                <tr>
-
-                    <th class="col-description">
-                        Description
-                    </th>
-
-                    <th class="col-price">
-                        Price
-                    </th>
-
-                    <th class="col-subtotal">
-                        Subtotal
-                    </th>
-
-                </tr>
-
-            </thead>
-
-            <tbody id="printItems">
-
-            </tbody>
-
-        </table>
-
-
-        <!-- TOTALS -->
-
-        <div class="total-section">
-
-            <div class="invoice-total-row">
-
-                <strong>
-                    Subtotal
-                </strong>
-
-                <span></span>
-
-                <strong id="printSubtotal">
-                    ₹0.00
-                </strong>
-
-            </div>
-
-
-            <div class="invoice-total-row">
-
-                <span>
-                    Discount
-                </span>
-
-                <span></span>
-
-                <span id="printDiscount">
-                    ₹0.00
-                </span>
-
-            </div>
-
-
-            <div class="invoice-total-row invoice-grand">
-
-                <strong>
-                    Total
-                </strong>
-
-                <span></span>
-
-                <strong id="printGrandTotal">
-                    ₹0.00
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <!-- FOOTER -->
-
-        <div class="footer-area">
-
-            <div class="footer-columns">
-
-                <div>
-
-                    <div class="footer-title">
-                        Payment Status
+                    <div class="field">
+                        <label>Invoice Number</label>
+                        <input id="invoiceNo" value="MBX-2026-0001">
                     </div>
 
-                    <div class="footer-text">
+                    <div class="field">
+                        <label>Invoice Date</label>
+                        <input id="invoiceDate" type="date">
+                    </div>
 
-                        Payment received in full.<br>
-                        This invoice confirms the completed order.
+                    <div class="field">
+                        <label>Payment Status</label>
+                        <select id="paymentStatus">
+                            <option value="PAID">PAID</option>
+                            <option value="PENDING">PENDING</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label>Payment Reference / Transaction ID</label>
+                        <input id="paymentRef" placeholder="Optional">
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- CUSTOMER -->
+
+            <section class="section">
+
+                <h2>♙ CUSTOMER / BILL TO</h2>
+
+                <div class="field">
+                    <label>Customer / Organization Name *</label>
+                    <input id="customerName" value="Kurinji Women Kulu">
+                </div>
+
+                <div class="grid2">
+
+                    <div class="field">
+                        <label>Phone</label>
+                        <input id="customerPhone" value="8012076260">
+                    </div>
+
+                    <div class="field">
+                        <label>GSTIN / Tax ID</label>
+                        <input id="gstin" placeholder="Optional">
+                    </div>
+
+                </div>
+
+                <div class="field">
+                    <label>Address</label>
+                    <textarea id="customerAddress">Poonga Nagar, Veerapandi, Tirupur</textarea>
+                </div>
+
+            </section>
+
+
+            <!-- ITEMS -->
+
+            <section class="section">
+
+                <h2>▤ ORDER ITEMS</h2>
+
+                <div class="items" id="items"></div>
+
+                <button class="add" onclick="addItem()">＋ Add Item</button>
+
+            </section>
+
+
+            <!-- FINANCIALS -->
+
+            <section class="section">
+
+                <h2>▦ FINANCIALS & TAX</h2>
+
+                <div class="financial-grid">
+
+                    <div class="field">
+                        <label>Discount (₹)</label>
+                        <input id="discount" type="number" min="0" value="0" oninput="updatePreview()">
+                    </div>
+
+                    <div class="field">
+                        <label>Tax / GST (%) — 0 = hide row</label>
+                        <input id="tax" type="number" min="0" value="0" oninput="updatePreview()">
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- NOTES -->
+
+            <section class="section">
+
+                <h2>▤ PAYMENT REF & NOTES</h2>
+
+                <div class="field">
+                    <label>Payment Reference / Transaction ID (Optional)</label>
+                    <input id="paymentRef2" placeholder="Optional">
+                </div>
+
+                <div class="field">
+                    <label>Notes</label>
+                    <textarea id="notes">Payment received in full. Order completed as per customer requirement.</textarea>
+                </div>
+
+            </section>
+
+
+            <!-- SIGNATORY -->
+
+            <section class="section">
+
+                <h2>✎ AUTHORIZED SIGNATORY</h2>
+
+                <div class="grid2">
+
+                    <div class="field">
+                        <label>Name</label>
+                        <input id="signName" placeholder="Optional">
+                    </div>
+
+                    <div class="field">
+                        <label>Designation</label>
+                        <input id="signRole" placeholder="Authorized Signatory">
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ACTIONS -->
+
+            <section class="section">
+
+                <div class="actions">
+
+                    <button class="action" onclick="window.print()">
+                        🖨 Print / Save PDF
+                    </button>
+
+                    <button class="action primary" onclick="generatePDF()">
+                        ↓ Generate Invoice PDF
+                    </button>
+
+                </div>
+
+                <p class="status-note" style="margin-top:12px">
+                    Tip: choose <b>Save as PDF</b> in the browser print dialog.
+                    The final document is A4 and uses the customer name + date in the suggested filename.
+                </p>
+
+            </section>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================= PREVIEW ================= -->
+
+    <main class="preview-area">
+
+        <div class="previewbar">
+
+            <div class="preview-title">
+                <span class="dot"></span>
+                Live A4 Document Preview
+            </div>
+
+            <div class="zoom">
+
+                <button onclick="zoomOut()">−</button>
+                <span id="zoomText">60%</span>
+                <button onclick="zoomIn()">+</button>
+                <button onclick="fitZoom()">⛶</button>
+
+            </div>
+
+        </div>
+
+
+        <div class="preview">
+
+            <div class="paper" id="paper">
+
+                <img src="logo.svg" class="paper-watermark" alt="">
+
+                <div class="invoice-content">
+
+                    <!-- HEADER -->
+
+                    <div class="invoice-head">
+
+                        <div class="company">
+
+                            <img src="logo.svg" class="company-logo" alt="Minibotix">
+
+                            <div>
+
+                                <div class="company-name">MINIBOTIX</div>
+
+                                <div class="company-tag">
+                                    TECHNOLOGY • ENGINEERING • INNOVATION
+                                </div>
+
+                                <div class="company-contact">
+                                    🌐 minibotix.online &nbsp; • &nbsp;
+                                    ✉ minibotix@gmail.com
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="invoice-title">
+
+                            <h1 id="previewTitle">PAID BILL</h1>
+
+                            <div class="meta">
+
+                                <b>Invoice No:</b>
+                                <span id="pInvoiceNo"></span>
+
+                                <br>
+
+                                <b>Date:</b>
+                                <span id="pDate"></span>
+
+                            </div>
+
+                            <div class="paid" id="paidBadge">● PAID</div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="accent-line"></div>
+
+
+                    <!-- CUSTOMER / PAYMENT -->
+
+                    <div class="info-row">
+
+                        <div class="info-box">
+
+                            <div class="box-title">▣ BILL TO</div>
+
+                            <div class="customer-name" id="pCustomer"></div>
+
+                            <div class="customer-details" id="pCustomerDetails"></div>
+
+                        </div>
+
+
+                        <div class="info-box">
+
+                            <div class="box-title">● PAYMENT STATUS</div>
+
+                            <div class="status-line" id="pPaymentStatus">
+                                ✓ PAID IN FULL
+                            </div>
+
+                            <div class="payment-ref" id="pPaymentRef"></div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TABLE -->
+
+                    <table class="invoice-table">
+
+                        <thead>
+
+                            <tr>
+                                <th style="width:7%">S.NO.</th>
+                                <th style="width:49%">DESCRIPTION</th>
+                                <th style="width:10%" class="center">QTY</th>
+                                <th style="width:17%" class="right">UNIT PRICE</th>
+                                <th style="width:17%" class="right">AMOUNT</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="previewItems"></tbody>
+
+                    </table>
+
+
+                    <!-- SUMMARY -->
+
+                    <div class="summary-row">
+
+                        <div class="notes-box">
+
+                            <div class="box-title">AMOUNT IN WORDS</div>
+
+                            <div class="words" id="pWords">
+                                Rupees Zero Only
+                            </div>
+
+                            <div class="box-title" style="margin-top:12px">
+                                NOTES
+                            </div>
+
+                            <div class="notes-text" id="pNotes"></div>
+
+                        </div>
+
+
+                        <div class="amount-box">
+
+                            <div class="amount-row">
+                                <span>Subtotal</span>
+                                <strong id="pSubtotal">₹0.00</strong>
+                            </div>
+
+                            <div class="amount-row">
+                                <span>Discount</span>
+                                <strong id="pDiscount">-₹0.00</strong>
+                            </div>
+
+                            <div class="amount-row" id="taxRow" style="display:none">
+                                <span id="taxLabel">Tax</span>
+                                <strong id="pTax">₹0.00</strong>
+                            </div>
+
+                            <div class="amount-row total">
+                                <span>TOTAL</span>
+                                <strong id="pTotal">₹0.00</strong>
+                            </div>
+
+                        </div>
 
                     </div>
 
                 </div>
 
 
-                <div>
+                <!-- FIXED BOTTOM -->
 
-                    <div class="footer-title">
-                        Minibotix
+                <div class="bottom">
+
+                    <div class="terms-sign">
+
+                        <div>
+
+                            <div class="terms-title">
+                                TERMS & CONDITIONS
+                            </div>
+
+                            <div class="terms">
+                                1. This invoice acknowledges the order/payment recorded above.<br>
+                                2. Product/service details are based on the confirmed order.<br>
+                                3. Applicable taxes are shown only where provided.<br>
+                                4. For clarification regarding this invoice, contact Minibotix.
+                            </div>
+
+                        </div>
+
+
+                        <div class="signature">
+
+                            <div class="sign-title">
+                                For MINIBOTIX
+                            </div>
+
+                            <div class="signature-line"></div>
+
+                            <div class="signature-name" id="pSignName">
+                                Authorized Signatory
+                            </div>
+
+                            <div class="signature-role" id="pSignRole">
+                                Minibotix Operations
+                            </div>
+
+                        </div>
+
                     </div>
 
-                    <div class="footer-text">
 
-                        <span class="website">
-                            minibotix.online
+                    <div class="footer">
+
+                        <span>
+                            <strong>MINIBOTIX</strong>
+                            · Technology · Engineering · Innovation
                         </span>
 
-                        <br>
+                        <span>
+                            minibotix.online · minibotix@gmail.com
+                        </span>
 
-                        minibotix@gmail.com
+                        <span id="pFooter">
+                            MBX-2026-0001 · Page 1 of 1
+                        </span>
 
                     </div>
 
@@ -1010,563 +1201,455 @@ body {
 
         </div>
 
-
-        <div
-            class="thank-you"
-            id="printNotes"
-        >
-            Thank you for choosing Minibotix.
-        </div>
-
-    </div>
+    </main>
 
 </div>
 
 
 <script>
+/* =========================================================
+   DATA / HELPERS
+========================================================= */
 
-/* =====================================================
-   INITIAL DATE
-===================================================== */
+const $ = id => document.getElementById(id);
 
-const now = new Date();
+let zoom = 0.60;
 
-document.getElementById("invoiceDate").value =
-    now.toISOString().split("T")[0];
+function formatMoney(value){
+    return new Intl.NumberFormat("en-IN",{
+        style:"currency",
+        currency:"INR",
+        minimumFractionDigits:2
+    }).format(Number(value)||0);
+}
 
+function formatDate(value){
+    if(!value) return "";
+    const d = new Date(value + "T00:00:00");
+    return new Intl.DateTimeFormat("en-IN",{
+        day:"2-digit",
+        month:"long",
+        year:"numeric"
+    }).format(d);
+}
 
-/* =====================================================
-   CURRENCY
-===================================================== */
-
-function money(value) {
-
-    return new Intl.NumberFormat(
-        "en-IN",
-        {
-            style: "currency",
-            currency: "INR",
-            minimumFractionDigits: 2
-        }
-    ).format(value);
-
+function safe(text){
+    return String(text ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
 }
 
 
-/* =====================================================
-   DATE
-===================================================== */
+/* =========================================================
+   INDIAN RUPEE NUMBER TO WORDS
+========================================================= */
 
-function formatDate(dateString) {
+function numberToWords(num){
 
-    const date =
-        new Date(dateString + "T00:00:00");
+    num = Math.round(Number(num)||0);
 
-    return new Intl.DateTimeFormat(
-        "en-IN",
-        {
-            day: "2-digit",
-            month: "long",
-            year: "numeric"
-        }
-    ).format(date);
+    if(num === 0) return "Rupees Zero Only";
 
+    const ones = [
+        "","One","Two","Three","Four","Five","Six","Seven",
+        "Eight","Nine","Ten","Eleven","Twelve","Thirteen",
+        "Fourteen","Fifteen","Sixteen","Seventeen","Eighteen",
+        "Nineteen"
+    ];
+
+    const tens = [
+        "","","Twenty","Thirty","Forty","Fifty","Sixty",
+        "Seventy","Eighty","Ninety"
+    ];
+
+    function two(n){
+        if(n < 20) return ones[n];
+        return tens[Math.floor(n/10)] + (n%10 ? " "+ones[n%10] : "");
+    }
+
+    function three(n){
+        if(n < 100) return two(n);
+        return ones[Math.floor(n/100)]+" Hundred"+(n%100 ? " "+two(n%100) : "");
+    }
+
+    let words = "";
+
+    const crore = Math.floor(num / 10000000);
+    num %= 10000000;
+
+    const lakh = Math.floor(num / 100000);
+    num %= 100000;
+
+    const thousand = Math.floor(num / 1000);
+    num %= 1000;
+
+    const hundred = num;
+
+    if(crore) words += three(crore)+" Crore ";
+    if(lakh) words += three(lakh)+" Lakh ";
+    if(thousand) words += three(thousand)+" Thousand ";
+    if(hundred) words += three(hundred);
+
+    return "Rupees " + words.trim() + " Only";
 }
 
 
-/* =====================================================
-   ESCAPE HTML
-===================================================== */
+/* =========================================================
+   ITEMS
+========================================================= */
 
-function escapeHTML(text) {
+function addItem(name="",qty=1,price=0,service=false){
 
-    return text
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+    const wrap = $("items");
 
-}
+    const item = document.createElement("div");
+    item.className = "item";
 
+    item.innerHTML = `
+        <div class="item-top">
+            <input class="item-name" placeholder="Item / Service" value="${safe(name)}">
+            <button class="delete" title="Remove item">▥</button>
+        </div>
 
-/* =====================================================
-   ADD ITEM
-===================================================== */
+        <div class="item-bottom">
 
-function addItem(
-    name = "",
-    qty = 1,
-    price = 0
-) {
+            <div>
+                <label>Qty</label>
+                <input class="item-qty" type="number" min="0" step="1" value="${qty}">
+            </div>
 
-    const tbody =
-        document.getElementById("itemsBody");
+            <div>
+                <label>Unit Price (₹)</label>
+                <input class="item-price" type="number" min="0" step="0.01" value="${price}">
+            </div>
 
-    const row =
-        document.createElement("tr");
+            <label class="service">
+                <input class="item-service" type="checkbox" ${service ? "checked" : ""}>
+                Service
+            </label>
 
-    row.innerHTML = `
-
-        <td>
-            <input
-                class="item-name"
-                type="text"
-                placeholder="Item / Service"
-                value="${name}"
-            >
-        </td>
-
-        <td>
-            <input
-                class="item-qty"
-                type="number"
-                min="0"
-                value="${qty}"
-                oninput="calculateTotal()"
-            >
-        </td>
-
-        <td>
-            <input
-                class="item-price"
-                type="number"
-                min="0"
-                step="0.01"
-                value="${price}"
-                oninput="calculateTotal()"
-            >
-        </td>
-
-        <td class="amount">
-            ₹0.00
-        </td>
-
-        <td>
-            <button
-                class="remove-btn"
-                onclick="removeItem(this)"
-            >
-                ×
-            </button>
-        </td>
-
+        </div>
     `;
 
-    tbody.appendChild(row);
+    item.querySelector(".delete").onclick = () => {
+        item.remove();
+        updatePreview();
+    };
 
-    calculateTotal();
-
-}
-
-
-/* =====================================================
-   REMOVE ITEM
-===================================================== */
-
-function removeItem(button) {
-
-    button
-        .closest("tr")
-        .remove();
-
-    calculateTotal();
-
-}
-
-
-/* =====================================================
-   CALCULATE
-===================================================== */
-
-function calculateTotal() {
-
-    const rows =
-        document.querySelectorAll(
-            "#itemsBody tr"
-        );
-
-    let subtotal = 0;
-
-
-    rows.forEach(row => {
-
-        const qty =
-            parseFloat(
-                row.querySelector(".item-qty").value
-            ) || 0;
-
-        const price =
-            parseFloat(
-                row.querySelector(".item-price").value
-            ) || 0;
-
-        const amount =
-            qty * price;
-
-        subtotal += amount;
-
-
-        row.querySelector(".amount")
-            .textContent =
-            money(amount);
-
+    item.querySelectorAll("input").forEach(input => {
+        input.addEventListener("input",updatePreview);
+        input.addEventListener("change",updatePreview);
     });
 
+    wrap.appendChild(item);
+    updatePreview();
+}
 
-    const discount =
-        parseFloat(
-            document.getElementById("discount").value
-        ) || 0;
+function getItems(){
 
-
-    const total =
-        Math.max(
-            0,
-            subtotal - discount
-        );
-
-
-    document.getElementById(
-        "subtotal"
-    ).textContent =
-        money(subtotal);
-
-
-    document.getElementById(
-        "grandTotal"
-    ).textContent =
-        money(total);
-
+    return [...document.querySelectorAll(".item")].map(item => ({
+        name:item.querySelector(".item-name").value.trim(),
+        qty:Number(item.querySelector(".item-qty").value)||0,
+        price:Number(item.querySelector(".item-price").value)||0,
+        service:item.querySelector(".item-service").checked
+    })).filter(x => x.name || x.qty || x.price);
 }
 
 
-/* =====================================================
-   GENERATE PRINT BILL
-===================================================== */
+/* =========================================================
+   PREVIEW
+========================================================= */
 
-function generateInvoice() {
+function updatePreview(){
 
-    const invoiceNo =
-        document.getElementById(
-            "invoiceNo"
-        ).value;
+    const invoiceNo = $("invoiceNo").value.trim() || "MBX-2026-0001";
+    const date = $("invoiceDate").value;
+    const customer = $("customerName").value.trim() || "Customer";
+    const phone = $("customerPhone").value.trim();
+    const address = $("customerAddress").value.trim();
+    const gstin = $("gstin").value.trim();
+    const status = $("paymentStatus").value;
+    const ref = $("paymentRef2").value.trim() || $("paymentRef").value.trim();
+    const notes = $("notes").value.trim();
 
-
-    const date =
-        document.getElementById(
-            "invoiceDate"
-        ).value;
-
-
-    const customer =
-        document.getElementById(
-            "customerName"
-        ).value;
-
-
-    const phone =
-        document.getElementById(
-            "customerPhone"
-        ).value;
-
-
-    const address =
-        document.getElementById(
-            "customerAddress"
-        ).value;
-
-
-    const gstin =
-        document.getElementById(
-            "gstin"
-        ).value;
-
-
-    const notes =
-        document.getElementById(
-            "notes"
-        ).value;
-
-
-    /* BASIC DETAILS */
-
-    document.getElementById(
-        "printInvoiceNo"
-    ).textContent =
-        invoiceNo;
-
-
-    document.getElementById(
-        "printDate"
-    ).textContent =
-        formatDate(date);
-
-
-    document.getElementById(
-        "printCustomer"
-    ).textContent =
-        customer;
-
+    $("pInvoiceNo").textContent = invoiceNo;
+    $("pDate").textContent = formatDate(date);
+    $("pCustomer").textContent = customer;
 
     let details = "";
+    if(phone) details += "Phone: " + phone + "\n";
+    if(address) details += "Address: " + address + "\n";
+    if(gstin) details += "GSTIN: " + gstin;
 
+    $("pCustomerDetails").textContent = details;
 
-    if (phone) {
+    const paid = status === "PAID";
 
-        details +=
-            "Phone: " +
-            phone +
-            "\n";
+    $("previewTitle").textContent = paid ? "PAID BILL" : "INVOICE";
+    $("paidBadge").textContent = paid ? "● PAID" : "● PENDING";
 
-    }
+    $("paidBadge").style.color = paid ? "#008a68" : "#b66a00";
+    $("paidBadge").style.borderColor = paid ? "#00b889" : "#e3a22b";
+    $("paidBadge").style.background = paid ? "#eafff8" : "#fff7df";
 
+    $("pPaymentStatus").textContent =
+        paid ? "✓ PAID IN FULL" : "○ PAYMENT PENDING";
 
-    if (address) {
+    $("pPaymentStatus").style.color =
+        paid ? "#008b6a" : "#b66a00";
 
-        details +=
-            address +
-            "\n";
+    $("pPaymentRef").textContent =
+        ref ? "Payment Ref: " + ref : "";
 
-    }
-
-
-    if (gstin) {
-
-        details +=
-            "GSTIN: " +
-            gstin;
-
-    }
-
-
-    document.getElementById(
-        "printCustomerDetails"
-    ).textContent =
-        details;
-
-
-    /* ITEMS */
-
-    const printItems =
-        document.getElementById(
-            "printItems"
-        );
-
-
-    printItems.innerHTML = "";
-
-
-    const rows =
-        document.querySelectorAll(
-            "#itemsBody tr"
-        );
-
+    const items = getItems();
+    const tbody = $("previewItems");
+    tbody.innerHTML = "";
 
     let subtotal = 0;
 
+    items.forEach((item,index)=>{
 
-    rows.forEach(row => {
-
-        const name =
-            row.querySelector(
-                ".item-name"
-            ).value ||
-            "Item";
-
-
-        const qty =
-            parseFloat(
-                row.querySelector(
-                    ".item-qty"
-                ).value
-            ) || 0;
-
-
-        const price =
-            parseFloat(
-                row.querySelector(
-                    ".item-price"
-                ).value
-            ) || 0;
-
-
-        const amount =
-            qty * price;
-
-
+        const amount = item.qty * item.price;
         subtotal += amount;
 
-
-        /*
-         * Template style:
-         *
-         * 30x   Social Media Package   ₹20   ₹600
-         *
-         */
-
-        const tr =
-            document.createElement("tr");
-
+        const tr = document.createElement("tr");
 
         tr.innerHTML = `
-
-            <td class="col-description">
-                ${qty}x&nbsp;&nbsp;
-                ${escapeHTML(name)}
+            <td class="center">${String(index+1).padStart(2,"0")}</td>
+            <td>
+                ${safe(item.name)}
+                ${item.service ? '<span class="service-tag">SERVICE</span>' : ''}
+                ${item.service && /year/i.test(item.name) ? '' : ''}
             </td>
-
-            <td class="col-price">
-                ${money(price)}
-            </td>
-
-            <td class="col-subtotal">
-                ${money(amount)}
-            </td>
-
+            <td class="center">${item.qty}</td>
+            <td class="right">${formatMoney(item.price)}</td>
+            <td class="right">${formatMoney(amount)}</td>
         `;
 
-
-        printItems.appendChild(tr);
-
+        tbody.appendChild(tr);
     });
 
+    const discount = Math.max(0,Number($("discount").value)||0);
+    const taxRate = Math.max(0,Number($("tax").value)||0);
 
-    /* TOTAL */
+    const afterDiscount = Math.max(0,subtotal-discount);
+    const tax = afterDiscount * taxRate / 100;
+    const total = afterDiscount + tax;
 
-    const discount =
-        parseFloat(
-            document.getElementById(
-                "discount"
-            ).value
-        ) || 0;
+    $("pSubtotal").textContent = formatMoney(subtotal);
+    $("pDiscount").textContent = "-" + formatMoney(discount);
+    $("pTax").textContent = formatMoney(tax);
+    $("pTotal").textContent = formatMoney(total);
+    $("pWords").textContent = numberToWords(total);
+    $("pNotes").textContent = notes;
 
+    if(taxRate > 0){
+        $("taxRow").style.display = "flex";
+        $("taxLabel").textContent = `Tax / GST (${taxRate}%)`;
+    }else{
+        $("taxRow").style.display = "none";
+    }
 
-    const total =
-        Math.max(
-            0,
-            subtotal - discount
-        );
+    $("pSignName").textContent =
+        $("signName").value.trim() || "Authorized Signatory";
 
+    $("pSignRole").textContent =
+        $("signRole").value.trim() || "Minibotix Operations";
 
-    document.getElementById(
-        "printSubtotal"
-    ).textContent =
-        money(subtotal);
-
-
-    document.getElementById(
-        "printDiscount"
-    ).textContent =
-        "-" + money(discount);
-
-
-    document.getElementById(
-        "printGrandTotal"
-    ).textContent =
-        money(total);
-
-
-    document.getElementById(
-        "printNotes"
-    ).textContent =
-        notes;
-
-
-    window.print();
-
+    $("pFooter").textContent =
+        invoiceNo + " · Page 1 of 1";
 }
 
 
-/* =====================================================
-   RESET
-===================================================== */
+/* =========================================================
+   PRESETS
+========================================================= */
 
-function resetInvoice() {
+function kurinjiPreset(){
 
-    if (
-        !confirm(
-            "Reset this invoice?"
-        )
-    ) {
+    $("invoiceNo").value = "MBX-2026-0001";
+    $("customerName").value = "Kurinji Women Kulu";
+    $("customerPhone").value = "8012076260";
+    $("customerAddress").value = "Poonga Nagar, Veerapandi, Tirupur";
+    $("paymentStatus").value = "PAID";
+    $("discount").value = "0";
+    $("tax").value = "0";
+    $("notes").value =
+        "Payment received in full. Order completed as per customer requirement.";
+
+    $("items").innerHTML = "";
+
+    addItem("Trophy (Momento)",10,125,false);
+    addItem("Medal",1,50,false);
+    addItem("Chest Badges",11,25,false);
+    addItem("Logo Banner Stickers",1,135,false);
+    addItem("Technical Support (Web + Data Hub) – 3 Years",1,750,true);
+
+    updatePreview();
+}
+
+function collegePreset(){
+
+    $("customerName").value = "College / Institution";
+    $("customerPhone").value = "";
+    $("customerAddress").value = "";
+    $("paymentStatus").value = "PAID";
+    $("discount").value = "0";
+    $("tax").value = "0";
+
+    $("items").innerHTML = "";
+
+    addItem("Embedded Systems Lab Kit",1,0,false);
+    addItem("Technical Support",1,0,true);
+
+    updatePreview();
+}
+
+function clearForm(){
+
+    $("invoiceNo").value = "MBX-" + new Date().getFullYear() + "-0001";
+    $("customerName").value = "";
+    $("customerPhone").value = "";
+    $("customerAddress").value = "";
+    $("gstin").value = "";
+    $("paymentRef").value = "";
+    $("paymentRef2").value = "";
+    $("discount").value = "0";
+    $("tax").value = "0";
+    $("notes").value = "";
+    $("signName").value = "";
+    $("signRole").value = "";
+
+    $("items").innerHTML = "";
+    addItem();
+
+    updatePreview();
+}
+
+
+/* =========================================================
+   ZOOM
+========================================================= */
+
+function applyZoom(){
+    $("paper").style.transform = `scale(${zoom})`;
+    $("zoomText").textContent = Math.round(zoom*100) + "%";
+}
+
+function zoomIn(){
+    zoom = Math.min(1.15,zoom+0.05);
+    applyZoom();
+}
+
+function zoomOut(){
+    zoom = Math.max(0.35,zoom-0.05);
+    applyZoom();
+}
+
+function fitZoom(){
+    const area = document.querySelector(".preview");
+    const width = area.clientWidth - 70;
+    zoom = Math.min(.9,Math.max(.35,width/794));
+    applyZoom();
+}
+
+
+/* =========================================================
+   PDF / PRINT
+========================================================= */
+
+function generatePDF(){
+
+    const customer = $("customerName").value.trim();
+
+    if(!customer){
+        alert("Please enter the customer / organization name.");
+        $("customerName").focus();
         return;
     }
 
+    if(getItems().length === 0){
+        alert("Please add at least one order item.");
+        return;
+    }
 
-    document.getElementById(
-        "invoiceNo"
-    ).value =
-        "MBX-2026-0001";
+    const oldTitle = document.title;
 
+    const safeCustomer = customer
+        .replace(/[<>:"/\\|?*]+/g,"")
+        .trim()
+        .replace(/\s+/g,"_");
 
-    document.getElementById(
-        "customerName"
-    ).value =
-        "Kurinji Women Kulu";
+    const date = $("invoiceDate").value || new Date().toISOString().slice(0,10);
 
+    const dateParts = date.split("-");
+    const months = [
+        "January","February","March","April","May","June",
+        "July","August","September","October","November","December"
+    ];
 
-    document.getElementById(
-        "customerPhone"
-    ).value = "";
+    const prettyDate =
+        dateParts.length === 3
+        ? `${dateParts[2]}-${months[Number(dateParts[1])-1]}-${dateParts[0]}`
+        : date;
 
+    document.title = `${safeCustomer}_${prettyDate}`;
 
-    document.getElementById(
-        "customerAddress"
-    ).value = "";
+    updatePreview();
 
+    setTimeout(()=>{
+        window.print();
 
-    document.getElementById(
-        "gstin"
-    ).value = "";
+        setTimeout(()=>{
+            document.title = oldTitle;
+        },1000);
 
-
-    document.getElementById(
-        "discount"
-    ).value = 0;
-
-
-    document.getElementById(
-        "notes"
-    ).value =
-        "Payment received in full. Thank you for choosing Minibotix.";
-
-
-    document.getElementById(
-        "itemsBody"
-    ).innerHTML = "";
-
-
-    addItem();
-
+    },100);
 }
 
 
-/* =====================================================
-   DEFAULT ITEMS
-===================================================== */
+/* =========================================================
+   LISTENERS
+========================================================= */
 
-addItem(
-    "Trophy",
-    1,
-    0
-);
+[
+    "invoiceNo",
+    "invoiceDate",
+    "customerName",
+    "customerPhone",
+    "customerAddress",
+    "gstin",
+    "paymentStatus",
+    "paymentRef",
+    "paymentRef2",
+    "notes",
+    "signName",
+    "signRole"
+].forEach(id=>{
+    $(id).addEventListener("input",updatePreview);
+    $(id).addEventListener("change",updatePreview);
+});
 
-addItem(
-    "Medal",
-    1,
-    0
-);
 
-addItem(
-    "Technical Support",
-    1,
-    0
-);
+/* =========================================================
+   INITIALIZE
+========================================================= */
 
+const today = new Date();
 
-/* INITIAL CALCULATION */
+$("invoiceDate").value =
+    today.toISOString().slice(0,10);
 
-calculateTotal();
+kurinjiPreset();
+
+fitZoom();
+
+window.addEventListener("resize",()=>{
+    if(window.innerWidth < 1000) return;
+});
 
 </script>
 
