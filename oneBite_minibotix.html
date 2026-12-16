@@ -38,36 +38,6 @@
             background: var(--burgundy) url('MerryChristmas.png') center / cover no-repeat;
         }
 
-        #snowCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 900; }
-
-        /* Floating buttons, bottom right (semi-transparent) */
-        .fab-stack {
-            position: fixed; right: 18px; bottom: 18px; z-index: 1500;
-            display: flex; flex-direction: column; gap: 10px;
-        }
-        .fab {
-            position: relative; width: 46px; height: 46px; border-radius: 50%;
-            background: rgba(74, 7, 16, .65); color: var(--gold-soft);
-            border: 1.5px solid var(--gold); cursor: pointer; font-size: 19px;
-            display: flex; align-items: center; justify-content: center;
-            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-            transition: transform .2s, background .2s, opacity .2s;
-        }
-        .fab:hover { transform: scale(1.1); background: rgba(139, 15, 31, .85); }
-        .fab.off { opacity: .55; }
-        .fab svg { width: 22px; height: 22px; fill: currentColor; }
-        .fab .cart-badge { top: -5px; right: -5px; }
-
-        /* Announcement bar */
-        .announcement-bar {
-            background: var(--burgundy); color: var(--gold-soft);
-            text-align: center; font-size: 12px; font-weight: 600;
-            padding: 9px 10px; letter-spacing: 1.2px;
-            border-bottom: 2px solid var(--gold); overflow: hidden; white-space: nowrap;
-        }
-        .announcement-text { display: inline-block; animation: marquee 32s linear infinite; }
-        @keyframes marquee { 0% { transform: translate3d(100%,0,0); } 100% { transform: translate3d(-100%,0,0); } }
-
         /* White header layer: scrolls away with the page */
         header {
             position: relative; z-index: 50;
@@ -126,7 +96,7 @@
         /* Hero: transparent, so the background image is the hero */
         .hero {
             position: relative;
-            min-height: max(600px, calc(100vh - 112px));
+            min-height: max(600px, calc(100vh - 76px));
             display: flex; align-items: flex-end;
             padding: 40px;
         }
@@ -164,21 +134,10 @@
             border: 2px solid var(--gold); border-radius: 16px;
             padding: 56px 40px; box-shadow: 0 14px 40px rgba(0, 0, 0, .3);
         }
-        .panel.dark {
-            background: rgba(60, 6, 12, .72); color: var(--cream); padding: 34px 30px;
-        }
         .section-header { text-align: center; margin-bottom: 32px; }
         .section-subtitle { font-family: 'Playfair Display', serif; font-style: italic; font-size: 18px; color: var(--red); margin-bottom: 4px; }
         .section-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--red-deep); position: relative; padding-bottom: 14px; }
         .section-title::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 70px; height: 3px; background: var(--gold); border-radius: 2px; }
-
-        .ingredients-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; color: var(--gold-soft); text-align: center; }
-        .ingredients-flex { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; }
-        .ingredient-circle-card {
-            background: rgba(255, 248, 238, .92); border: 2px solid var(--gold); border-radius: 50%;
-            width: 74px; height: 74px; display: flex; align-items: center; justify-content: center;
-        }
-        .ingredient-circle-card p { font-size: 10px; font-weight: 800; text-align: center; color: var(--red-deep); padding: 5px; word-break: break-word; }
 
         /* Offers */
         .offers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
@@ -349,31 +308,13 @@
             .hero-card { max-width: none; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .announcement-text, .bulb { animation: none; }
+            .bulb { animation: none; }
             html { scroll-behavior: auto; }
         }
     </style>
 </head>
 <body>
     <div class="bg-fixed" aria-hidden="true"></div>
-    <canvas id="snowCanvas" aria-hidden="true"></canvas>
-
-    <!-- Bottom-right floating buttons -->
-    <div class="fab-stack">
-        <button class="fab" id="cartFab" aria-label="Open cart" title="Cart">
-            <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
-            <span class="cart-badge" id="cartCountBadge2">0</span>
-        </button>
-        <button class="fab" id="snowPause" aria-label="Pause snowfall" title="Pause snow">⏸</button>
-        <button class="fab" id="snowToggle" aria-label="Turn snowfall on or off" title="Snow on/off">❄</button>
-    </div>
-
-    <div class="announcement-bar">
-        <div class="announcement-text">
-            🎄 Merry Christmas from OneBite • Festive offers on traditional homemade sweets • Free delivery across Tamil Nadu 🎄 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ⭐ Order on WhatsApp: 9150980305 ⭐
-        </div>
-    </div>
-
     <header>
         <div class="header-container">
             <nav id="headerNavMenu">
@@ -421,20 +362,6 @@
     </section>
 
     <main class="flow">
-        <div class="panel dark" id="ingredientsPanel">
-            <div class="ingredients-title">Made with fine ingredients</div>
-            <div class="ingredients-flex" id="ingredientsBox">
-                <div class="ingredient-circle-card"><p>Jaggery</p></div>
-                <div class="ingredient-circle-card"><p>Rice Flour</p></div>
-                <div class="ingredient-circle-card"><p>Water</p></div>
-                <div class="ingredient-circle-card"><p>Ellu</p></div>
-                <div class="ingredient-circle-card"><p>Yelaka</p></div>
-                <div class="ingredient-circle-card"><p>Almond</p></div>
-                <div class="ingredient-circle-card"><p>Cashew Nut</p></div>
-                <div class="ingredient-circle-card"><p>Pista</p></div>
-            </div>
-        </div>
-
         <section class="panel" id="offers">
             <div class="section-header">
                 <p class="section-subtitle">Festive savings</p>
@@ -602,7 +529,6 @@
         const searchInput = document.getElementById('searchInput');
         const filtersContainer = document.getElementById('filtersContainer');
         const cartCountBadge = document.getElementById('cartCountBadge');
-        const cartCountBadge2 = document.getElementById('cartCountBadge2');
         const cartDrawer = document.getElementById('cartDrawer');
         const cartOverlay = document.getElementById('cartOverlay');
         const cartItemsList = document.getElementById('cartItemsList');
@@ -632,7 +558,6 @@
 
         window.addEventListener('DOMContentLoaded', async () => {
             buildLights();
-            startSnow();
             setupCountdown();
             await Promise.all([loadSweets(), loadCoupons(), loadContactInfo()]);
             renderOffers();
@@ -691,58 +616,6 @@
             }
             box.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${wire}" fill="none" stroke="#2a2a2a" stroke-width="2"/>${bulbs}</svg>`;
         }
-
-        let snowOn = true, snowPaused = false, snowRAF = null;
-        function startSnow() {
-            const canvas = document.getElementById('snowCanvas');
-            const ctx = canvas.getContext('2d');
-            const toggle = document.getElementById('snowToggle');
-            const pauseBtn = document.getElementById('snowPause');
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            let flakes = [];
-            function newFlake(anywhere) {
-                return { x: Math.random() * canvas.width, y: anywhere ? Math.random() * canvas.height : -10,
-                         r: Math.random() * 2.6 + 0.8, s: Math.random() * 0.9 + 0.4, d: Math.random() * Math.PI * 2 };
-            }
-            function resize() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-                flakes = Array.from({ length: Math.min(120, Math.floor(canvas.width / 12)) }, () => newFlake(true));
-            }
-            function frame() {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = 'rgba(255,255,255,0.85)';
-                flakes.forEach(f => {
-                    if (!snowPaused) {
-                        f.d += 0.01; f.y += f.s; f.x += Math.sin(f.d) * 0.5;
-                        if (f.y > canvas.height + 5) Object.assign(f, newFlake(false));
-                    }
-                    ctx.beginPath();
-                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-                snowRAF = requestAnimationFrame(frame);
-            }
-            function setSnow(on) {
-                snowOn = on;
-                toggle.classList.toggle('off', !on);
-                pauseBtn.classList.toggle('off', !on);
-                if (on) { if (!snowRAF) frame(); }
-                else { cancelAnimationFrame(snowRAF); snowRAF = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
-            }
-            function setPaused(p) {
-                snowPaused = p;
-                pauseBtn.textContent = p ? '▶' : '⏸';
-                pauseBtn.title = p ? 'Resume snow' : 'Pause snow';
-                pauseBtn.setAttribute('aria-label', pauseBtn.title);
-            }
-            resize();
-            window.addEventListener('resize', resize);
-            toggle.addEventListener('click', () => setSnow(!snowOn));
-            pauseBtn.addEventListener('click', () => { if (snowOn) setPaused(!snowPaused); });
-            setSnow(!reduced);
-        }
-
         function setupCountdown() {
             const chip = document.getElementById('countdownChip');
             const now = new Date();
@@ -780,12 +653,7 @@
             document.getElementById('heroTitle').textContent = featured.sweetname.split(' ').slice(-1)[0];
             document.getElementById('heroDesc').textContent = featured.tagline || featured.benefits || '';
             document.getElementById('heroPackQty').textContent = featured.sweetname.includes('Athirasam') ? '10' : '1';
-            document.getElementById('heroPackPrice').textContent = `₹${featured.price}`;
-            if (featured.ingredients) {
-                document.getElementById('ingredientsBox').innerHTML = featured.ingredients.split(',').map(s => s.trim()).map(item =>
-                    `<div class="ingredient-circle-card"><p>${item}</p></div>`).join('');
-            }
-            document.getElementById('heroActionBtn').onclick = () => {
+            document.getElementById('heroPackPrice').textContent = `₹${featured.price}`;            document.getElementById('heroActionBtn').onclick = () => {
                 addToCartDirect(featured.sweetname, featured.price, 1, featured.pic);
                 openCart();
             };
@@ -895,7 +763,6 @@
         function updateCartData() {
             const count = cart.reduce((sum, item) => sum + item.qty, 0);
             cartCountBadge.textContent = count;
-            cartCountBadge2.textContent = count;
             if (cart.length === 0) {
                 cartItemsList.innerHTML = `
                     <div class="empty-cart-view">
@@ -934,7 +801,6 @@
         function openCart() { cartDrawer.classList.add('open'); cartOverlay.style.display = 'block'; }
         function closeCart() { cartDrawer.classList.remove('open'); cartOverlay.style.display = 'none'; }
         cartDrawerBtn.addEventListener('click', openCart);
-        document.getElementById('cartFab').addEventListener('click', openCart);
         closeCartBtn.addEventListener('click', closeCart);
         cartOverlay.addEventListener('click', closeCart);
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCart(); closeCheckoutModal(); } });
