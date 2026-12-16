@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneBite - Christmas Special | Traditional Homemade Sweets</title>
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #8b0f1f;
+            --red-deep: #590912;
+            --red-bright: #c0182d;
+            --burgundy: #4a0710;
+            --burgundy-2: #6e0c19;
+            --gold: #d4af37;
+            --gold-deep: #a98622;
+            --gold-soft: #f1d98a;
+            --cream: #fff8ee;
+            --snow: #ffffff;
+            --ink: #2a0d10;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--burgundy);
+            color: var(--ink);
+            overflow-x: hidden;
+        }
+        :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+        /* Static background: stays put while the page scrolls over it */
+        .bg-fixed {
+            position: fixed; inset: 0; z-index: -1;
+            background: var(--burgundy) url('MerryChristmas.png') center / cover no-repeat;
+        }
+
+        #snowCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 900; }
+
+        /* Floating buttons, bottom right (semi-transparent) */
+        .fab-stack {
+            position: fixed; right: 18px; bottom: 18px; z-index: 1500;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+        .fab {
+            position: relative; width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(74, 7, 16, .65); color: var(--gold-soft);
+            border: 1.5px solid var(--gold); cursor: pointer; font-size: 19px;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+            transition: transform .2s, background .2s, opacity .2s;
+        }
+        .fab:hover { transform: scale(1.1); background: rgba(139, 15, 31, .85); }
+        .fab.off { opacity: .55; }
+        .fab svg { width: 22px; height: 22px; fill: currentColor; }
+        .fab .cart-badge { top: -5px; right: -5px; }
+
+        /* Announcement bar */
+        .announcement-bar {
+            background: var(--burgundy); color: var(--gold-soft);
+            text-align: center; font-size: 12px; font-weight: 600;
+            padding: 9px 10px; letter-spacing: 1.2px;
+            border-bottom: 2px solid var(--gold); overflow: hidden; white-space: nowrap;
+        }
+        .announcement-text { display: inline-block; animation: marquee 32s linear infinite; }
+        @keyframes marquee { 0% { transform: translate3d(100%,0,0); } 100% { transform: translate3d(-100%,0,0); } }
+
+        /* White header layer: scrolls away with the page */
+        header {
+            position: relative; z-index: 50;
+            background: var(--snow);
+            border-bottom: 3px solid var(--gold);
+            padding: 10px 40px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+        }
+        .header-container {
+            max-width: 1300px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between; gap: 20px;
+        }
+        nav { display: flex; gap: 22px; flex-wrap: wrap; }
+        nav a {
+            color: var(--red-deep); text-decoration: none;
+            font-size: 13px; font-weight: 700; position: relative; transition: color .2s;
+        }
+        nav a:hover { color: var(--red-bright); }
+        nav a.active { color: var(--red); }
+        nav a.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--gold); }
+        .header-controls { display: flex; align-items: center; gap: 14px; }
+        .search-wrapper { display: flex; align-items: center; background: var(--snow); border: 1.5px solid var(--red); border-radius: 24px; overflow: hidden; }
+        .header-search {
+            border: none; outline: none; background: transparent; color: var(--ink);
+            padding: 9px 4px 9px 16px; font-size: 13px; width: 160px; transition: width .3s;
+        }
+        .header-search:focus { width: 210px; }
+        .search-btn {
+            background: var(--red); border: none; cursor: pointer; width: 40px; height: 36px;
+            display: flex; align-items: center; justify-content: center; transition: background .2s;
+        }
+        .search-btn:hover { background: var(--red-bright); }
+        .search-btn svg { width: 17px; height: 17px; fill: var(--snow); }
+        .header-cart-btn {
+            position: relative; width: 42px; height: 42px; border-radius: 50%;
+            background: var(--red); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: background .2s, transform .2s;
+        }
+        .header-cart-btn:hover { background: var(--red-bright); transform: scale(1.06); }
+        .header-cart-btn svg { width: 22px; height: 22px; fill: var(--snow); }
+        .cart-badge {
+            position: absolute; top: -6px; right: -6px;
+            background: var(--gold); color: var(--red-deep);
+            font-size: 10px; font-weight: 800; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .logo-link { display: flex; align-items: center; }
+        .logo-link img { height: 46px; width: auto; display: block; transition: transform .2s; }
+        .logo-link:hover img { transform: scale(1.04); }
+
+        .lights { position: absolute; top: 100%; left: 0; right: 0; height: 44px; pointer-events: none; margin-top: 3px; }
+        .lights svg { display: block; }
+        .bulb { animation: twinkle 1.8s ease-in-out infinite alternate; }
+        @keyframes twinkle { 0% { opacity: .55; } 100% { opacity: 1; filter: drop-shadow(0 0 5px currentColor); } }
+
+        /* Hero: transparent, so the background image is the hero */
+        .hero {
+            position: relative;
+            min-height: max(600px, calc(100vh - 112px));
+            display: flex; align-items: flex-end;
+            padding: 40px;
+        }
+        .hero-card {
+            width: 100%; max-width: 440px;
+            background: rgba(50, 5, 11, .55);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(212, 175, 55, .7); border-radius: 12px;
+            padding: 22px 24px; color: var(--cream);
+        }
+        .countdown-chip {
+            display: inline-block; background: rgba(212, 175, 55, .18); border: 1px solid var(--gold);
+            color: var(--gold-soft); border-radius: 30px; padding: 5px 14px;
+            font-size: 12px; font-weight: 600; margin-bottom: 12px;
+        }
+        .hero-tagline { font-size: 13px; color: var(--gold-soft); font-weight: 600; }
+        .hero-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; line-height: 1.1; margin: 2px 0 8px; color: var(--snow); }
+        .hero-description { font-size: 13.5px; line-height: 1.6; color: rgba(255, 248, 238, .85); margin-bottom: 16px; }
+        .hero-buy-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+        .hero-price { font-size: 13px; color: var(--gold-soft); }
+        .hero-price strong { font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 900; color: var(--snow); margin-left: 4px; }
+        .hero-buy-btn {
+            background: var(--gold); color: var(--red-deep); border: none;
+            padding: 12px 28px; font-size: 14px; font-weight: 800; cursor: pointer; border-radius: 4px;
+            transition: background .2s, transform .2s;
+        }
+        .hero-buy-btn:hover { background: var(--snow); transform: translateY(-2px); }
+
+        /* Content that scrolls up over the background */
+        .flow { padding: 0 24px 10px; }
+        .panel {
+            max-width: 1300px; margin: 0 auto 36px;
+            background: rgba(255, 248, 238, .9);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 2px solid var(--gold); border-radius: 16px;
+            padding: 56px 40px; box-shadow: 0 14px 40px rgba(0, 0, 0, .3);
+        }
+        .panel.dark {
+            background: rgba(60, 6, 12, .72); color: var(--cream); padding: 34px 30px;
+        }
+        .section-header { text-align: center; margin-bottom: 32px; }
+        .section-subtitle { font-family: 'Playfair Display', serif; font-style: italic; font-size: 18px; color: var(--red); margin-bottom: 4px; }
+        .section-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: var(--red-deep); position: relative; padding-bottom: 14px; }
+        .section-title::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 70px; height: 3px; background: var(--gold); border-radius: 2px; }
+
+        .ingredients-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; color: var(--gold-soft); text-align: center; }
+        .ingredients-flex { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; }
+        .ingredient-circle-card {
+            background: rgba(255, 248, 238, .92); border: 2px solid var(--gold); border-radius: 50%;
+            width: 74px; height: 74px; display: flex; align-items: center; justify-content: center;
+        }
+        .ingredient-circle-card p { font-size: 10px; font-weight: 800; text-align: center; color: var(--red-deep); padding: 5px; word-break: break-word; }
+
+        /* Offers */
+        .offers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+        .offer-card {
+            position: relative; text-align: left; font-family: inherit;
+            background: var(--snow); border: 2px dashed var(--gold); border-radius: 10px;
+            padding: 24px 22px 22px; cursor: pointer; overflow: hidden; transition: transform .2s, box-shadow .2s;
+        }
+        .offer-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(139, 15, 31, .2); }
+        .offer-percent { font-family: 'Outfit', sans-serif; font-size: 44px; font-weight: 900; color: var(--red); line-height: 1; }
+        .offer-percent small { font-size: 17px; font-weight: 700; }
+        .offer-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin: 6px 0 4px; color: var(--red-deep); }
+        .offer-text { font-size: 13px; color: #6a4a4d; line-height: 1.5; margin-bottom: 14px; }
+        .offer-code { display: inline-block; background: var(--red); color: var(--gold-soft); font-weight: 800; font-size: 13px; letter-spacing: 1.5px; padding: 7px 14px; border-radius: 4px; }
+        .offer-card.free { background: var(--burgundy); color: var(--cream); cursor: default; }
+        .offer-card.free .offer-percent, .offer-card.free .offer-name { color: var(--gold-soft); }
+        .offer-card.free .offer-text { color: rgba(255, 248, 238, .8); }
+        .offer-card.free:hover { transform: none; box-shadow: none; }
+
+        /* Store */
+        .category-filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+        .filter-btn { background: var(--snow); border: 1.5px solid var(--gold); color: var(--red-deep); padding: 9px 18px; font-size: 12px; font-weight: 700; cursor: pointer; border-radius: 30px; transition: background .2s, color .2s; }
+        .filter-btn:hover, .filter-btn.active { background: var(--red); color: var(--snow); border-color: var(--red); }
+        .sweets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 28px; }
+        .sweet-card {
+            background: var(--snow); border: 2px solid var(--gold-soft); border-radius: 10px;
+            overflow: hidden; position: relative; display: flex; flex-direction: column;
+            transition: transform .3s, box-shadow .3s, border-color .3s; cursor: pointer;
+        }
+        .sweet-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(89, 9, 18, .14); }
+        .sweet-card.glowing { border-color: var(--red-bright); box-shadow: 0 0 0 3px rgba(212, 175, 55, .55), 0 0 30px rgba(192, 24, 45, .4); }
+        .card-ribbon { position: absolute; top: 14px; left: -1px; z-index: 10; background: var(--red); color: var(--snow); font-size: 11px; font-weight: 700; padding: 5px 12px 5px 10px; border-radius: 0 14px 14px 0; }
+        .card-off { position: absolute; top: 14px; right: 14px; z-index: 10; background: var(--gold); color: var(--red-deep); font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 14px; }
+        .sweet-img-box { width: 100%; height: 200px; overflow: hidden; background: #faf3e6; border-bottom: 2px solid var(--gold-soft); }
+        .sweet-card-image { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+        .sweet-card:hover .sweet-card-image { transform: scale(1.05); }
+        .sweet-card-content { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+        .card-type-tag { font-size: 12px; font-weight: 700; color: var(--gold-deep); margin-bottom: 4px; }
+        .card-title { font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: var(--red-deep); margin-bottom: 6px; }
+        .card-ratings { display: flex; gap: 2px; margin-bottom: 10px; }
+        .card-ratings svg { width: 13px; height: 13px; fill: var(--gold); }
+        .card-ratings svg.empty { fill: #e6dccb; }
+        .card-description { font-size: 13px; color: #6a4a4d; margin-bottom: 12px; line-height: 1.5; }
+        .card-price-row { margin-bottom: 14px; font-size: 16px; }
+        .card-price-row .original { text-decoration: line-through; color: #a58f8f; margin-right: 8px; font-size: 13px; }
+        .card-price-row .current { font-weight: 800; color: var(--red); }
+        .card-action-box { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .card-qty-adjuster { display: flex; align-items: center; border: 1.5px solid var(--gold); border-radius: 4px; overflow: hidden; height: 38px; }
+        .card-qty-btn { background: var(--snow); border: none; width: 35%; height: 100%; font-size: 15px; cursor: pointer; color: var(--red-deep); }
+        .card-qty-btn:hover { background: var(--cream); }
+        .card-qty-val { width: 30%; text-align: center; font-size: 13px; font-weight: 700; }
+        .card-add-btn { background: var(--red); border: none; color: var(--snow); border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; height: 38px; transition: background .2s; }
+        .card-add-btn:hover { background: var(--red-deep); }
+        .no-results { text-align: center; padding: 60px 20px; display: none; color: #8a6a6d; }
+        .no-results svg { width: 48px; height: 48px; stroke: var(--gold); margin-bottom: 12px; }
+
+        /* Popups: burgundy and gold, like the background */
+        .cart-overlay { position: fixed; inset: 0; background: rgba(30, 3, 8, .65); z-index: 1001; display: none; }
+        .cart-drawer {
+            position: fixed; top: 0; right: -450px; width: 420px; height: 100%;
+            background: linear-gradient(180deg, var(--burgundy-2), var(--burgundy) 60%, #35050c);
+            color: var(--cream); border-left: 3px solid var(--gold); z-index: 1002;
+            box-shadow: -8px 0 30px rgba(0, 0, 0, .45); display: flex; flex-direction: column;
+            transition: right .3s cubic-bezier(.16, 1, .3, 1);
+        }
+        .cart-drawer.open { right: 0; }
+        .cart-header { padding: 20px; display: flex; align-items: center; justify-content: space-between; background: rgba(0, 0, 0, .25); border-bottom: 2px solid var(--gold); }
+        .cart-header h2 { font-family: 'Playfair Display', serif; font-size: 21px; color: var(--gold-soft); }
+        .close-cart-btn, .modal-close-btn { background: none; border: none; cursor: pointer; display: flex; }
+        .close-cart-btn svg, .modal-close-btn svg { width: 24px; height: 24px; stroke: var(--gold-soft); }
+        .cart-items-list { flex-grow: 1; overflow-y: auto; padding: 20px; }
+        .cart-item { display: grid; grid-template-columns: 60px 1fr auto; gap: 12px; align-items: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px dashed rgba(212, 175, 55, .55); }
+        .cart-item-img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1.5px solid var(--gold); }
+        .cart-item-info h4 { font-size: 14px; font-weight: 700; margin-bottom: 2px; color: var(--cream); }
+        .cart-item-info p { font-size: 12px; color: rgba(255, 248, 238, .7); }
+        .cart-item-info .item-price { font-weight: 800; font-size: 13px; margin-top: 2px; color: var(--gold); }
+        .cart-item-remove { background: none; border: none; cursor: pointer; color: rgba(255, 248, 238, .55); transition: color .2s; }
+        .cart-item-remove:hover { color: var(--gold); }
+        .cart-item-remove svg { width: 18px; height: 18px; fill: currentColor; }
+        .cart-footer { padding: 20px; border-top: 2px solid var(--gold); background: rgba(0, 0, 0, .28); }
+        .summary-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: rgba(255, 248, 238, .8); }
+        .summary-row.total { font-size: 17px; font-weight: 800; color: var(--gold-soft); margin-top: 12px; border-top: 1px solid rgba(212, 175, 55, .45); padding-top: 12px; margin-bottom: 18px; }
+        .checkout-btn, .modal-order-btn { width: 100%; background: var(--gold); color: var(--red-deep); border: none; padding: 15px; border-radius: 4px; font-size: 14px; font-weight: 800; cursor: pointer; transition: background .2s; }
+        .checkout-btn:hover, .modal-order-btn:hover { background: var(--snow); }
+        .checkout-btn:disabled { opacity: .45; cursor: not-allowed; background: #9a8450; }
+        .empty-cart-view { text-align: center; padding: 40px 10px; color: rgba(255, 248, 238, .7); }
+        .empty-cart-view svg { width: 50px; height: 50px; stroke: var(--gold); margin-bottom: 12px; }
+
+        .modal { position: fixed; inset: 0; background: rgba(30, 3, 8, .7); z-index: 1010; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content {
+            background: linear-gradient(180deg, var(--burgundy-2), var(--burgundy));
+            color: var(--cream); border: 3px solid var(--gold); border-radius: 12px;
+            width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; position: relative;
+            box-shadow: 0 16px 50px rgba(0, 0, 0, .5); padding: 28px;
+        }
+        .modal-header { margin-bottom: 20px; position: relative; }
+        .modal-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; text-align: center; color: var(--gold-soft); }
+        .modal-close-btn { position: absolute; top: -8px; right: -8px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--gold-soft); }
+        .form-input { width: 100%; background: rgba(255, 255, 255, .08); color: var(--cream); border: 1.5px solid rgba(212, 175, 55, .6); border-radius: 4px; padding: 10px; font-size: 14px; outline: none; font-family: inherit; }
+        .form-input::placeholder { color: rgba(255, 248, 238, .45); }
+        .form-input:focus { border-color: var(--gold); background: rgba(255, 255, 255, .13); }
+        .form-row-half { display: grid; grid-template-columns: 1fr 1.2fr; gap: 15px; }
+        .coupon-feedback { font-size: 12px; margin-top: 4px; font-weight: 700; }
+        .coupon-feedback.success { color: #7be0a0; }
+        .coupon-feedback.error { color: #ff9a9a; }
+        .modal-bill-summary { background: rgba(0, 0, 0, .28); border: 1.5px solid rgba(212, 175, 55, .55); padding: 15px; border-radius: 6px; margin: 20px 0 24px; }
+        .modal-bill-summary h4 { font-size: 14px; border-bottom: 1px solid rgba(212, 175, 55, .45); padding-bottom: 8px; margin-bottom: 10px; color: var(--gold-soft); }
+        .modal-item-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+        .modal-divider { border-top: 1px dashed rgba(212, 175, 55, .55); margin: 10px 0; }
+
+        .highlights-bar {
+            max-width: 1300px; margin: 0 auto 36px;
+            background: rgba(255, 248, 238, .88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            border: 2px solid var(--gold); border-radius: 14px;
+            padding: 20px; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 18px;
+        }
+        .highlight-point { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--red-deep); }
+        .highlight-point svg { width: 18px; height: 18px; fill: var(--gold-deep); }
+
+        footer { background: rgba(50, 5, 11, .88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 3px solid var(--gold); color: var(--cream); padding: 56px 40px 28px; }
+        .footer-grid { max-width: 1300px; margin: 0 auto; display: grid; grid-template-columns: 1.2fr .8fr 1fr; gap: 50px; padding-bottom: 36px; border-bottom: 1px solid rgba(212, 175, 55, .3); }
+        .footer-col h3 { font-family: 'Playfair Display', serif; font-size: 26px; margin-bottom: 12px; color: var(--gold); }
+        .footer-col h4 { font-size: 15px; margin-bottom: 14px; color: var(--gold-soft); }
+        .footer-col p { font-size: 14px; line-height: 1.6; color: rgba(255, 248, 238, .78); margin-bottom: 12px; }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 8px; }
+        .footer-col ul li a { color: rgba(255, 248, 238, .78); text-decoration: none; font-size: 14px; transition: color .2s; }
+        .footer-col ul li a:hover { color: var(--gold); }
+        .feedback-form { display: flex; flex-direction: column; gap: 10px; }
+        .feedback-textarea { width: 100%; height: 90px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(212, 175, 55, .45); border-radius: 4px; padding: 10px; color: var(--snow); font-size: 13px; outline: none; resize: none; font-family: inherit; }
+        .feedback-textarea::placeholder { color: #c9a9ab; }
+        .feedback-textarea:focus { border-color: var(--gold); }
+        .feedback-btn { background: var(--gold); color: var(--red-deep); border: none; padding: 11px 15px; font-size: 13px; font-weight: 800; cursor: pointer; border-radius: 4px; transition: background .2s; }
+        .feedback-btn:hover { background: var(--snow); }
+        .footer-bottom { max-width: 1300px; margin: 0 auto; padding-top: 26px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; font-size: 13px; color: #c9a9ab; }
+        .footer-bottom a { color: var(--gold); text-decoration: none; font-weight: 700; }
+        .footer-bottom a:hover { text-decoration: underline; }
+
+        .toast {
+            position: fixed; bottom: 30px; left: 30px; background: var(--burgundy); border: 2px solid var(--gold);
+            color: var(--cream); padding: 12px 24px; border-radius: 6px; font-size: 14px; font-weight: 600;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .35); z-index: 2000;
+            transform: translateY(100px); opacity: 0; transition: all .3s cubic-bezier(.16, 1, .3, 1);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast-tick { color: var(--gold); font-weight: bold; }
+        #invoiceCanvas { display: none; }
+
+        @media (max-width: 992px) {
+            nav { display: none; }
+            header { padding: 10px 20px; }
+            .header-container { flex-direction: row-reverse; }
+            .hero { padding: 24px 20px; }
+            .footer-grid { grid-template-columns: 1fr; gap: 36px; }
+            .panel { padding: 40px 22px; }
+            .bg-fixed { background-position: 72% center; }
+        }
+        @media (max-width: 576px) {
+            .flow { padding: 0 12px 10px; }
+            .header-search { width: 110px; }
+            .header-search:focus { width: 140px; }
+            .logo-link img { height: 36px; }
+            .cart-drawer { width: 100%; right: -100%; }
+            .section-title { font-size: 28px; }
+            .hero-card { max-width: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .announcement-text, .bulb { animation: none; }
+            html { scroll-behavior: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-fixed" aria-hidden="true"></div>
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <!-- Bottom-right floating buttons -->
+    <div class="fab-stack">
+        <button class="fab" id="cartFab" aria-label="Open cart" title="Cart">
+            <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            <span class="cart-badge" id="cartCountBadge2">0</span>
+        </button>
+        <button class="fab" id="snowPause" aria-label="Pause snowfall" title="Pause snow">⏸</button>
+        <button class="fab" id="snowToggle" aria-label="Turn snowfall on or off" title="Snow on/off">❄</button>
+    </div>
+
+    <div class="announcement-bar">
+        <div class="announcement-text">
+            🎄 Merry Christmas from OneBite • Festive offers on traditional homemade sweets • Free delivery across Tamil Nadu 🎄 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ⭐ Order on WhatsApp: 9150980305 ⭐
+        </div>
+    </div>
+
+    <header>
+        <div class="header-container">
+            <nav id="headerNavMenu">
+                <a href="#store" onclick="filterCatalog('all')" class="active">All Sweets</a>
+                <a href="#store" onclick="filterCatalog('christmas')">Christmas Special</a>
+                <a href="#store" onclick="filterCatalog('trending')">Trending</a>
+                <a href="#store" onclick="filterCatalog('seasonal')">Seasonal</a>
+                <a href="#store" onclick="filterCatalog('limited-edition')">Limited Edition</a>
+                <a href="#store" onclick="filterCatalog('health-oriented')">Health Oriented</a>
+                <a href="#store" onclick="filterCatalog('historical-touch')">Historical Touch</a>
+            </nav>
+            <div class="header-controls">
+                <div class="search-wrapper">
+                    <input type="text" class="header-search" id="searchInput" placeholder="Search sweets..." autocomplete="off" aria-label="Search sweets">
+                    <button type="button" class="search-btn" id="searchBtn" aria-label="Search">
+                        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                    </button>
+                </div>
+                <button class="header-cart-btn" id="cartDrawerBtn" aria-label="Open cart">
+                    <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                    <span class="cart-badge" id="cartCountBadge">0</span>
+                </button>
+            </div>
+            <a href="#" class="logo-link" aria-label="OneBite home">
+                <img src="logo.svg" alt="OneBite">
+            </a>
+        </div>
+        <div class="lights" id="lights" aria-hidden="true"></div>
+    </header>
+
+    <!-- Hero: the fixed background image is the star -->
+    <section class="hero" id="heroSection">
+        <div class="hero-card">
+            <div class="countdown-chip" id="countdownChip">🎄 Christmas is coming</div>
+            <p class="hero-tagline" id="heroTagline">Taste That Feels Like Home</p>
+            <h1 class="hero-title">Premium <span id="heroTitle">Athirasam</span></h1>
+            <p class="hero-description" id="heroDesc">
+                A timeless classic with the perfect balance of sweetness and texture. Made the old way for an unforgettable taste.
+            </p>
+            <div class="hero-buy-row">
+                <div class="hero-price">Pack of <span id="heroPackQty">10</span> pieces <strong id="heroPackPrice">₹30</strong></div>
+                <button class="hero-buy-btn" id="heroActionBtn">Buy now</button>
+            </div>
+        </div>
+    </section>
+
+    <main class="flow">
+        <div class="panel dark" id="ingredientsPanel">
+            <div class="ingredients-title">Made with fine ingredients</div>
+            <div class="ingredients-flex" id="ingredientsBox">
+                <div class="ingredient-circle-card"><p>Jaggery</p></div>
+                <div class="ingredient-circle-card"><p>Rice Flour</p></div>
+                <div class="ingredient-circle-card"><p>Water</p></div>
+                <div class="ingredient-circle-card"><p>Ellu</p></div>
+                <div class="ingredient-circle-card"><p>Yelaka</p></div>
+                <div class="ingredient-circle-card"><p>Almond</p></div>
+                <div class="ingredient-circle-card"><p>Cashew Nut</p></div>
+                <div class="ingredient-circle-card"><p>Pista</p></div>
+            </div>
+        </div>
+
+        <section class="panel" id="offers">
+            <div class="section-header">
+                <p class="section-subtitle">Festive savings</p>
+                <h2 class="section-title">Christmas Offers</h2>
+            </div>
+            <div class="offers-grid" id="offersGrid"></div>
+        </section>
+
+        <section class="panel" id="store">
+            <div class="section-header">
+                <p class="section-subtitle">Traditional delicacies</p>
+                <h2 class="section-title">Our Sweet Selection</h2>
+            </div>
+            <div class="category-filters" id="filtersContainer">
+                <button class="filter-btn active" onclick="filterCatalog('all')">All Products</button>
+                <button class="filter-btn" onclick="filterCatalog('christmas')">🎄 Christmas Special</button>
+                <button class="filter-btn" onclick="filterCatalog('trending')">Trending</button>
+                <button class="filter-btn" onclick="filterCatalog('seasonal')">Seasonal</button>
+                <button class="filter-btn" onclick="filterCatalog('limited-edition')">Limited Edition</button>
+                <button class="filter-btn" onclick="filterCatalog('health-oriented')">Health Oriented</button>
+                <button class="filter-btn" onclick="filterCatalog('historical-touch')">Historical Touch</button>
+            </div>
+            <div class="sweets-grid" id="sweetsGrid"></div>
+            <div class="no-results" id="noResultsBox">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                <h3>No sweets found</h3>
+                <p>Try a different name or ingredient.</p>
+            </div>
+        </section>
+
+        <div class="highlights-bar">
+            <div class="highlight-point"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>No preservatives</div>
+            <div class="highlight-point"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.9H22l-6 4.4 2.3 7L12 16l-6.3 4.3 2.3-7-6-4.4h7.6z"/></svg>Pure ingredients</div>
+            <div class="highlight-point"><svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7v2h2v-2h-2zm0-8v6h2V7h-2z"/></svg>Authentic taste</div>
+            <div class="highlight-point"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Made with love</div>
+        </div>
+    </main>
+
+    <!-- Cart drawer -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h2>Your Sweet Basket</h2>
+            <button class="close-cart-btn" id="closeCartBtn" aria-label="Close cart">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <div class="cart-items-list" id="cartItemsList"></div>
+        <div class="cart-footer">
+            <div class="summary-row"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+            <div class="summary-row"><span>GST (5%)</span><span id="cartGST">₹0</span></div>
+            <div class="summary-row"><span>Delivery fee</span><span style="color:#7be0a0; font-weight: bold;">FREE</span></div>
+            <div class="summary-row total"><span>Total amount</span><span id="cartTotal">₹0</span></div>
+            <button class="checkout-btn" id="checkoutBtn" disabled>Continue to order details</button>
+        </div>
+    </div>
+
+    <!-- Checkout modal -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Receipt Details</h2>
+                <button class="modal-close-btn" id="closeModalBtn" aria-label="Close">
+                    <svg fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label for="custName">Customer name *</label>
+                    <input type="text" class="form-input" id="custName" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="custPhone">Phone number *</label>
+                    <input type="tel" class="form-input" id="custPhone" required placeholder="Enter mobile number">
+                </div>
+                <div class="form-group">
+                    <label for="custAddress">Delivery address *</label>
+                    <input type="text" class="form-input" id="custAddress" required placeholder="Street, City, Pincode">
+                </div>
+                <div class="form-row-half">
+                    <div class="form-group">
+                        <label for="custEmail">Email ID *</label>
+                        <input type="email" class="form-input" id="custEmail" required placeholder="name@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="custCoupon">Coupon code</label>
+                        <input type="text" class="form-input" id="custCoupon" placeholder="e.g. XMAS25" style="text-transform: uppercase;">
+                        <div class="coupon-feedback" id="couponFeedback"></div>
+                    </div>
+                </div>
+                <div class="modal-bill-summary">
+                    <h4>Receipt calculation</h4>
+                    <div id="receiptItems"></div>
+                    <div class="modal-divider"></div>
+                    <div class="modal-item-line"><span>Original subtotal</span><span id="billSubtotal">₹0</span></div>
+                    <div class="modal-item-line" id="billDiscountRow" style="display: none; color: #7be0a0; font-weight: bold;">
+                        <span>Coupon discount</span><span id="billDiscountAmount">-₹0</span>
+                    </div>
+                    <div class="modal-item-line"><span>GST tax (5%)</span><span id="billGST">₹0</span></div>
+                    <div class="modal-item-line" style="font-weight: 800; font-size: 15px; color: var(--gold-soft); margin-top: 5px;">
+                        <span>Net payable total</span><span id="billGrandTotal">₹0</span>
+                    </div>
+                </div>
+                <button type="submit" class="modal-order-btn">Confirm & send on WhatsApp</button>
+            </form>
+        </div>
+    </div>
+
+    <canvas id="invoiceCanvas"></canvas>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col" id="footerAboutCol">
+                <h3>OneBite</h3>
+                <p id="footerTagline">Taste That Feels Like Home. Wishing you a sweet and joyful Christmas! 🎄</p>
+                <p id="footerAddress" style="margin-top: 15px;">Loading address...</p>
+                <p id="footerPhone">WhatsApp: Loading...</p>
+            </div>
+            <div class="footer-col">
+                <h4>Follow our journey</h4>
+                <ul id="footerSocialList">
+                    <li><a href="#" id="linkInsta" target="_blank" rel="noopener">Instagram</a></li>
+                    <li><a href="#" id="linkFb" target="_blank" rel="noopener">Facebook</a></li>
+                    <li><a href="#" id="linkYt" target="_blank" rel="noopener">YouTube</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Customer support & feedback</h4>
+                <p>Share a review or a question. Sending opens your mail app.</p>
+                <form class="feedback-form" id="feedbackForm">
+                    <textarea class="feedback-textarea" id="feedbackMsg" required placeholder="Write your thoughts or issues here..."></textarea>
+                    <button type="submit" class="feedback-btn">Send mail feedback</button>
+                </form>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 OneBite Sweet Shop. Simple ingredients. Authentic taste. Made for you.</p>
+            <p>Powered by <a href="https://minibotix.com" target="_blank" rel="noopener">MiniBotix</a></p>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast">
+        <span class="toast-tick">✓</span>
+        <span id="toastMessage">Basket updated!</span>
+    </div>
+
+    <script>
+        /* =====================================================
+           CHRISTMAS SETTINGS - edit offers here
+           Merged with coupen.json (coupen.json wins on a clash).
+           ===================================================== */
+        const XMAS_OFFERS = [
+            { code: 'XMAS25',    percent: 25, title: 'Christmas Feast', text: '25% off your whole festive basket.' },
+            { code: 'MERRY10',   percent: 10, title: 'Merry Treat',     text: '10% off any order this season.' },
+            { code: 'GIFTBOX15', percent: 15, title: 'Gift Hamper',     text: '15% off when you gift sweets to family and friends.' }
+        ];
+        const CHRISTMAS_MONTH = 11, CHRISTMAS_DAY = 25;
+        const FESTIVE_TYPES = ['christmas', 'seasonal', 'limited-edition'];
+
+        let sweets = [], coupons = {}, contactInfo = {}, cart = [];
+        let currentFilter = 'all', selectedCoupon = '';
+
+        const sweetsGrid = document.getElementById('sweetsGrid');
+        const noResultsBox = document.getElementById('noResultsBox');
+        const searchInput = document.getElementById('searchInput');
+        const filtersContainer = document.getElementById('filtersContainer');
+        const cartCountBadge = document.getElementById('cartCountBadge');
+        const cartCountBadge2 = document.getElementById('cartCountBadge2');
+        const cartDrawer = document.getElementById('cartDrawer');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartItemsList = document.getElementById('cartItemsList');
+        const cartSubtotal = document.getElementById('cartSubtotal');
+        const cartGST = document.getElementById('cartGST');
+        const cartTotal = document.getElementById('cartTotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const checkoutModal = document.getElementById('checkoutModal');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const cartDrawerBtn = document.getElementById('cartDrawerBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const checkoutForm = document.getElementById('checkoutForm');
+        const feedbackForm = document.getElementById('feedbackForm');
+        const toast = document.getElementById('toast');
+        const custName = document.getElementById('custName');
+        const custPhone = document.getElementById('custPhone');
+        const custAddress = document.getElementById('custAddress');
+        const custEmail = document.getElementById('custEmail');
+        const custCoupon = document.getElementById('custCoupon');
+        const couponFeedback = document.getElementById('couponFeedback');
+        const receiptItems = document.getElementById('receiptItems');
+        const billSubtotal = document.getElementById('billSubtotal');
+        const billDiscountRow = document.getElementById('billDiscountRow');
+        const billDiscountAmount = document.getElementById('billDiscountAmount');
+        const billGST = document.getElementById('billGST');
+        const billGrandTotal = document.getElementById('billGrandTotal');
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            buildLights();
+            startSnow();
+            setupCountdown();
+            await Promise.all([loadSweets(), loadCoupons(), loadContactInfo()]);
+            renderOffers();
+            setupHeroSection();
+        });
+        window.addEventListener('resize', buildLights);
+
+        /* ---------------- Data ---------------- */
+        async function loadSweets() {
+            try {
+                const res = await fetch('sweet.json');
+                sweets = await res.json();
+                displaySweets(sweets);
+            } catch (err) {
+                console.error('Error loading sweet.json:', err);
+                sweetsGrid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#c0182d; font-weight:bold;">Error loading sweet catalog.</p>`;
+            }
+        }
+        async function loadCoupons() {
+            const xmas = {};
+            XMAS_OFFERS.forEach(o => xmas[o.code] = o.percent);
+            let fromFile = {};
+            try {
+                const res = await fetch('coupen.json');
+                fromFile = await res.json();
+            } catch (err) { console.error('Error loading coupen.json:', err); }
+            coupons = Object.assign({}, xmas, fromFile);
+        }
+        async function loadContactInfo() {
+            try {
+                const res = await fetch('contact.json');
+                contactInfo = await res.json();
+                document.getElementById('footerAddress').textContent = contactInfo.address || '';
+                document.getElementById('footerPhone').textContent = `WhatsApp / Call: +${contactInfo.phone || ''}`;
+                document.getElementById('linkInsta').href = contactInfo.instagram || '#';
+                document.getElementById('linkFb').href = contactInfo.facebook || '#';
+                document.getElementById('linkYt').href = contactInfo.youtube || '#';
+            } catch (err) { console.error('Error loading contact.json:', err); }
+        }
+
+        /* ---------------- Decorations ---------------- */
+        function buildLights() {
+            const box = document.getElementById('lights');
+            const w = window.innerWidth, h = 44;
+            const n = Math.max(8, Math.floor(w / 46));
+            const colors = ['#ff3b3b', '#ffd54a', '#4ade80', '#ffffff', '#ff8a3d'];
+            let wire = 'M0 2', bulbs = '';
+            for (let i = 0; i < n; i++) {
+                const x0 = (i * w) / n, x1 = ((i + 1) * w) / n, mid = (x0 + x1) / 2;
+                wire += ` Q ${mid.toFixed(1)} 14 ${x1.toFixed(1)} 2`;
+                const c = colors[i % colors.length];
+                bulbs += `<g class="bulb" style="color:${c}; animation-delay:${((i * 0.37) % 1.8).toFixed(2)}s">
+                    <rect x="${(mid - 3).toFixed(1)}" y="7" width="6" height="6" rx="1" fill="#3a3a3a"/>
+                    <ellipse cx="${mid.toFixed(1)}" cy="22" rx="6" ry="9" fill="${c}"/>
+                    <ellipse cx="${(mid - 2).toFixed(1)}" cy="18" rx="1.6" ry="3" fill="#fff" opacity=".6"/></g>`;
+            }
+            box.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${wire}" fill="none" stroke="#2a2a2a" stroke-width="2"/>${bulbs}</svg>`;
+        }
+
+        let snowOn = true, snowPaused = false, snowRAF = null;
+        function startSnow() {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d');
+            const toggle = document.getElementById('snowToggle');
+            const pauseBtn = document.getElementById('snowPause');
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let flakes = [];
+            function newFlake(anywhere) {
+                return { x: Math.random() * canvas.width, y: anywhere ? Math.random() * canvas.height : -10,
+                         r: Math.random() * 2.6 + 0.8, s: Math.random() * 0.9 + 0.4, d: Math.random() * Math.PI * 2 };
+            }
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                flakes = Array.from({ length: Math.min(120, Math.floor(canvas.width / 12)) }, () => newFlake(true));
+            }
+            function frame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                flakes.forEach(f => {
+                    if (!snowPaused) {
+                        f.d += 0.01; f.y += f.s; f.x += Math.sin(f.d) * 0.5;
+                        if (f.y > canvas.height + 5) Object.assign(f, newFlake(false));
+                    }
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                snowRAF = requestAnimationFrame(frame);
+            }
+            function setSnow(on) {
+                snowOn = on;
+                toggle.classList.toggle('off', !on);
+                pauseBtn.classList.toggle('off', !on);
+                if (on) { if (!snowRAF) frame(); }
+                else { cancelAnimationFrame(snowRAF); snowRAF = null; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+            }
+            function setPaused(p) {
+                snowPaused = p;
+                pauseBtn.textContent = p ? '▶' : '⏸';
+                pauseBtn.title = p ? 'Resume snow' : 'Pause snow';
+                pauseBtn.setAttribute('aria-label', pauseBtn.title);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            toggle.addEventListener('click', () => setSnow(!snowOn));
+            pauseBtn.addEventListener('click', () => { if (snowOn) setPaused(!snowPaused); });
+            setSnow(!reduced);
+        }
+
+        function setupCountdown() {
+            const chip = document.getElementById('countdownChip');
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const days = Math.round((new Date(now.getFullYear(), CHRISTMAS_MONTH, CHRISTMAS_DAY) - today) / 86400000);
+            if (days > 1) chip.textContent = `🎄 Christmas is in ${days} days. Order early!`;
+            else if (days === 1) chip.textContent = '🎄 Christmas is tomorrow. Order now!';
+            else if (days === 0) chip.textContent = '🎄 Merry Christmas! Happy holidays from OneBite';
+            else chip.textContent = '🎄 Happy holidays from OneBite';
+        }
+
+        function renderOffers() {
+            document.getElementById('offersGrid').innerHTML = XMAS_OFFERS.map(o => `
+                <button type="button" class="offer-card" onclick="applyOffer('${o.code}')" aria-label="Use code ${o.code}">
+                    <div class="offer-percent">${o.percent}<small>% OFF</small></div>
+                    <div class="offer-name">${o.title}</div>
+                    <p class="offer-text">${o.text}</p>
+                    <span class="offer-code">${o.code}</span>
+                </button>`).join('') + `
+                <div class="offer-card free">
+                    <div class="offer-percent">FREE</div>
+                    <div class="offer-name">Delivery</div>
+                    <p class="offer-text">Free delivery on every order across Tamil Nadu.</p>
+                </div>`;
+        }
+        function applyOffer(code) {
+            selectedCoupon = code;
+            showToast(`Code ${code} saved. It applies at checkout.`);
+        }
+
+        /* ---------------- Hero ---------------- */
+        function setupHeroSection() {
+            if (sweets.length === 0) return;
+            const featured = sweets.find(s => s.isFeatured) || sweets[0];
+            document.getElementById('heroTitle').textContent = featured.sweetname.split(' ').slice(-1)[0];
+            document.getElementById('heroDesc').textContent = featured.tagline || featured.benefits || '';
+            document.getElementById('heroPackQty').textContent = featured.sweetname.includes('Athirasam') ? '10' : '1';
+            document.getElementById('heroPackPrice').textContent = `₹${featured.price}`;
+            if (featured.ingredients) {
+                document.getElementById('ingredientsBox').innerHTML = featured.ingredients.split(',').map(s => s.trim()).map(item =>
+                    `<div class="ingredient-circle-card"><p>${item}</p></div>`).join('');
+            }
+            document.getElementById('heroActionBtn').onclick = () => {
+                addToCartDirect(featured.sweetname, featured.price, 1, featured.pic);
+                openCart();
+            };
+        }
+
+        /* ---------------- Filtering & search ---------------- */
+        function filterCatalog(type) {
+            currentFilter = type;
+            document.querySelectorAll('#headerNavMenu a').forEach(tab => tab.classList.toggle('active', tab.getAttribute('onclick').includes(`'${type}'`)));
+            filtersContainer.querySelectorAll('.filter-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('onclick').includes(`'${type}'`)));
+            filterAndSearchCatalog();
+        }
+        searchInput.addEventListener('input', filterAndSearchCatalog);
+        document.getElementById('searchBtn').addEventListener('click', () => {
+            filterAndSearchCatalog();
+            document.getElementById('store').scrollIntoView({ behavior: 'smooth' });
+        });
+        searchInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('store').scrollIntoView({ behavior: 'smooth' });
+        });
+        function hasType(sweet, t) { return sweet.type && sweet.type.includes(t); }
+        function filterAndSearchCatalog() {
+            const query = searchInput.value.toLowerCase().trim();
+            displaySweets(sweets.filter(sweet => {
+                const matchesSearch = sweet.sweetname.toLowerCase().includes(query) || (sweet.ingredients || '').toLowerCase().includes(query);
+                let matchesCategory = true;
+                if (currentFilter === 'christmas') matchesCategory = FESTIVE_TYPES.some(t => hasType(sweet, t));
+                else if (currentFilter !== 'all') matchesCategory = hasType(sweet, currentFilter);
+                return matchesSearch && matchesCategory;
+            }));
+        }
+
+        /* ---------------- Cards ---------------- */
+        function displaySweets(items) {
+            if (items.length === 0) { sweetsGrid.style.display = 'none'; noResultsBox.style.display = 'block'; return; }
+            sweetsGrid.style.display = 'grid';
+            noResultsBox.style.display = 'none';
+            sweetsGrid.innerHTML = items.map(sweet => {
+                const hasDiscount = sweet.originalPrice && sweet.originalPrice > sweet.price;
+                const offPct = hasDiscount ? Math.round((1 - sweet.price / sweet.originalPrice) * 100) : 0;
+                const starRating = Math.round(sweet.rating || 4);
+                let stars = '';
+                for (let i = 1; i <= 5; i++) stars += `<svg ${i <= starRating ? '' : 'class="empty"'} viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+                const qtyTag = sweet.sweetname.includes('Athirasam') ? ' (Pack of 10)' : '';
+                const festive = FESTIVE_TYPES.some(t => hasType(sweet, t));
+                const safeName = String(sweet.sweetname).replace(/"/g, '&quot;');
+                const idName = encodeURIComponent(sweet.sweetname);
+                return `
+                    <div class="sweet-card" data-name="${safeName}" onclick="highlightProductCard(this)" id="card-${idName}">
+                        ${festive ? '<span class="card-ribbon">🎄 Festive pick</span>' : ''}
+                        ${offPct > 0 ? `<span class="card-off">${offPct}% off</span>` : ''}
+                        <div class="sweet-img-box">
+                            <img src="${sweet.pic}" alt="${safeName}" class="sweet-card-image" onerror="this.src='https://placehold.co/300x200?text=${idName}'">
+                        </div>
+                        <div class="sweet-card-content">
+                            <span class="card-type-tag">${sweet.category || 'Traditional'}</span>
+                            <h3 class="card-title">${sweet.sweetname}${qtyTag}</h3>
+                            <div class="card-ratings">${stars}</div>
+                            <p class="card-description">${sweet.benefits || ''}</p>
+                            <div class="card-price-row">
+                                ${hasDiscount ? `<span class="original">₹${sweet.originalPrice}</span>` : ''}
+                                <span class="current">₹${sweet.price}</span>
+                            </div>
+                            <div class="card-action-box" onclick="event.stopPropagation()">
+                                <div class="card-qty-adjuster">
+                                    <button class="card-qty-btn" onclick="adjustCardQty(this, -1)" aria-label="Decrease quantity">-</button>
+                                    <span class="card-qty-val">1</span>
+                                    <button class="card-qty-btn" onclick="adjustCardQty(this, 1)" aria-label="Increase quantity">+</button>
+                                </div>
+                                <button class="card-add-btn" onclick="addCardToCart(this)">Add to cart</button>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+        function highlightProductCard(el) {
+            document.querySelectorAll('.sweet-card').forEach(c => c.classList.remove('glowing'));
+            el.classList.add('glowing');
+        }
+        function adjustCardQty(btn, val) {
+            const display = btn.parentElement.querySelector('.card-qty-val');
+            display.textContent = Math.max(1, parseInt(display.textContent) + val);
+        }
+        function addCardToCart(btn) {
+            const card = btn.closest('.sweet-card');
+            const sweet = sweets.find(s => s.sweetname === card.dataset.name);
+            if (!sweet) return;
+            const valEl = card.querySelector('.card-qty-val');
+            const qty = parseInt(valEl.textContent);
+            addToCartDirect(sweet.sweetname, sweet.price, qty, sweet.pic);
+            valEl.textContent = '1';
+            showToast(`${qty} x ${sweet.sweetname} added to basket!`);
+        }
+        function addToCartDirect(name, price, qty, pic) {
+            const idx = cart.findIndex(item => item.name === name);
+            if (idx > -1) cart[idx].qty += qty; else cart.push({ name, price, qty, pic });
+            updateCartData();
+        }
+        function showToast(msg) {
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        /* ---------------- Cart ---------------- */
+        function updateCartData() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            cartCountBadge.textContent = count;
+            cartCountBadge2.textContent = count;
+            if (cart.length === 0) {
+                cartItemsList.innerHTML = `
+                    <div class="empty-cart-view">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        <p>Your basket is empty. Add a few festive sweets.</p>
+                    </div>`;
+                cartSubtotal.textContent = cartGST.textContent = cartTotal.textContent = '₹0';
+                checkoutBtn.disabled = true;
+                return;
+            }
+            cartItemsList.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <img src="${item.pic}" alt="${item.name}" class="cart-item-img" onerror="this.src='https://placehold.co/60x60?text=${encodeURIComponent(item.name)}'">
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>Quantity: ${item.qty}</p>
+                        <div class="item-price">₹${item.price} each</div>
+                    </div>
+                    <button class="cart-item-remove" onclick="removeBasketItem(${index})" aria-label="Remove item">
+                        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    </button>
+                </div>`).join('');
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const gst = Math.round(subtotal * 0.05);
+            cartSubtotal.textContent = `₹${subtotal}`;
+            cartGST.textContent = `₹${gst}`;
+            cartTotal.textContent = `₹${subtotal + gst}`;
+            checkoutBtn.disabled = false;
+        }
+        function removeBasketItem(index) {
+            const item = cart[index];
+            cart.splice(index, 1);
+            updateCartData();
+            showToast(`${item.name} removed.`);
+        }
+        function openCart() { cartDrawer.classList.add('open'); cartOverlay.style.display = 'block'; }
+        function closeCart() { cartDrawer.classList.remove('open'); cartOverlay.style.display = 'none'; }
+        cartDrawerBtn.addEventListener('click', openCart);
+        document.getElementById('cartFab').addEventListener('click', openCart);
+        closeCartBtn.addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCart(); closeCheckoutModal(); } });
+
+        /* ---------------- Checkout ---------------- */
+        checkoutBtn.addEventListener('click', () => { closeCart(); openCheckoutModal(); });
+        function openCheckoutModal() {
+            checkoutModal.style.display = 'flex';
+            if (selectedCoupon && !custCoupon.value) custCoupon.value = selectedCoupon;
+            calculateBillReceipt();
+        }
+        function closeCheckoutModal() {
+            checkoutModal.style.display = 'none';
+            custCoupon.value = '';
+            couponFeedback.textContent = '';
+            couponFeedback.className = 'coupon-feedback';
+        }
+        closeModalBtn.addEventListener('click', closeCheckoutModal);
+        custCoupon.addEventListener('input', calculateBillReceipt);
+
+        function calculateBillReceipt() {
+            const code = custCoupon.value.trim().toUpperCase();
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            let discountPercent = 0;
+            if (code === '') {
+                couponFeedback.textContent = '';
+                couponFeedback.className = 'coupon-feedback';
+            } else if (Object.prototype.hasOwnProperty.call(coupons, code)) {
+                discountPercent = coupons[code];
+                couponFeedback.textContent = `Coupon applied! ${discountPercent}% discount.`;
+                couponFeedback.className = 'coupon-feedback success';
+            } else {
+                couponFeedback.textContent = 'Invalid coupon code';
+                couponFeedback.className = 'coupon-feedback error';
+            }
+            const discountVal = Math.round(subtotal * (discountPercent / 100));
+            const discounted = subtotal - discountVal;
+            const gst = Math.round(discounted * 0.05);
+            receiptItems.innerHTML = cart.map(item => `<div class="modal-item-line"><span>${item.name} (x${item.qty})</span><span>₹${item.price * item.qty}</span></div>`).join('');
+            billSubtotal.textContent = `₹${subtotal}`;
+            if (discountVal > 0) { billDiscountRow.style.display = 'flex'; billDiscountAmount.textContent = `-₹${discountVal}`; }
+            else billDiscountRow.style.display = 'none';
+            billGST.textContent = `₹${gst}`;
+            billGrandTotal.textContent = `₹${discounted + gst}`;
+        }
+
+        checkoutForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = custName.value.trim(), phone = custPhone.value.trim();
+            const address = custAddress.value.trim(), email = custEmail.value.trim();
+            const code = custCoupon.value.trim().toUpperCase();
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const validCode = code !== '' && Object.prototype.hasOwnProperty.call(coupons, code);
+            const discountVal = Math.round(subtotal * ((validCode ? coupons[code] : 0) / 100));
+            const discounted = subtotal - discountVal;
+            const gst = Math.round(discounted * 0.05);
+            const grandTotal = discounted + gst;
+            const orderId = 'OB-' + Math.floor(100000 + Math.random() * 900000);
+            const dateStr = new Date().toLocaleDateString('en-IN', { year: 'numeric', month: 'short', day: 'numeric' });
+            const usedCode = validCode ? code : '';
+
+            await drawInvoiceCanvas(orderId, dateStr, name, phone, address, email, subtotal, usedCode, discountVal, gst, grandTotal);
+            triggerWhatsAppMessage(orderId, dateStr, name, phone, address, email, subtotal, usedCode, discountVal, gst, grandTotal);
+
+            checkoutForm.reset();
+            cart = [];
+            selectedCoupon = '';
+            updateCartData();
+            closeCheckoutModal();
+            showToast('Order placed! Invoice image copied.');
+        });
+
+        /* ---------------- Receipt image ---------------- */
+        async function drawInvoiceCanvas(orderId, dateStr, name, phone, address, email, subtotal, couponCode, discountVal, gst, grandTotal) {
+            const canvas = document.getElementById('invoiceCanvas');
+            const ctx = canvas.getContext('2d');
+            const itemSpacing = 45, headerHeight = 330, totalsHeight = 160, footerHeight = 120;
+            const W = 600;
+            const H = headerHeight + cart.length * itemSpacing + totalsHeight + footerHeight;
+            canvas.width = W; canvas.height = H;
+
+            ctx.fillStyle = '#fff8ee'; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#4a0710'; ctx.fillRect(0, 0, W, 150);
+            ctx.fillStyle = '#d4af37'; ctx.fillRect(0, 150, W, 4);
+            ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 4; ctx.strokeRect(10, 10, W - 20, H - 20);
+            ctx.strokeStyle = 'rgba(74, 7, 16, 0.35)'; ctx.lineWidth = 1; ctx.strokeRect(16, 16, W - 32, H - 32);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(32, 28, 150, 96);
+            ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2; ctx.strokeRect(32, 28, 150, 96);
+            drawLogoOnCanvas(ctx, 42, 36, 0.5);
+
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#f1d98a'; ctx.font = "bold 22px 'Playfair Display', serif";
+            ctx.fillText('MERRY CHRISTMAS INVOICE', W - 40, 62);
+            ctx.fillStyle = '#fff8ee'; ctx.font = "13px 'Inter', sans-serif";
+            ctx.fillText(`Receipt No: #${orderId}`, W - 40, 90);
+            ctx.fillText(`Date: ${dateStr}`, W - 40, 110);
+            ctx.fillText('Traditional handcrafted sweets', W - 40, 130);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#590912'; ctx.font = "bold 12px 'Inter', sans-serif";
+            ctx.fillText('DELIVERY CUSTOMER DETAILS:', 40, 190);
+            ctx.font = "13px 'Inter', sans-serif"; ctx.fillStyle = '#3a1a1d';
+            ctx.fillText(`Name: ${name}`, 40, 214);
+            ctx.fillText(`Phone: +${phone}`, 40, 236);
+            ctx.fillText(`Email: ${email}`, 40, 258);
+            ctx.fillStyle = '#6a4a4d'; ctx.fillText(`Address: ${address}`, 40, 280);
+
+            const tableY = headerHeight - 25;
+            ctx.fillStyle = '#4a0710'; ctx.fillRect(35, tableY, W - 70, 32);
+            ctx.fillStyle = '#f1d98a'; ctx.font = "bold 11px 'Inter', sans-serif";
+            ctx.fillText('PRODUCT NAME', 50, tableY + 20);
+            ctx.textAlign = 'center'; ctx.fillText('QTY', 360, tableY + 20);
+            ctx.textAlign = 'right'; ctx.fillText('UNIT', 450, tableY + 20); ctx.fillText('TOTAL', W - 50, tableY + 20);
+
+            let y = tableY + 32;
+            ctx.strokeStyle = 'rgba(212, 175, 55, 0.4)'; ctx.lineWidth = 1;
+            cart.forEach((item, index) => {
+                y += itemSpacing;
+                if (index % 2 === 1) { ctx.fillStyle = 'rgba(241, 217, 138, 0.22)'; ctx.fillRect(35, y - 32, W - 70, itemSpacing); }
+                ctx.textAlign = 'left'; ctx.fillStyle = '#2a0d10'; ctx.font = "500 13px 'Inter', sans-serif";
+                ctx.fillText(item.name, 50, y - 14);
+                ctx.textAlign = 'center'; ctx.fillText(item.qty, 360, y - 14);
+                ctx.textAlign = 'right'; ctx.fillText(`₹${item.price}`, 450, y - 14); ctx.fillText(`₹${item.price * item.qty}`, W - 50, y - 14);
+                ctx.beginPath(); ctx.moveTo(35, y + 4); ctx.lineTo(W - 35, y + 4); ctx.stroke();
+            });
+
+            let ty = y + 30;
+            ctx.textAlign = 'right'; ctx.font = "12px 'Inter', sans-serif";
+            ctx.fillStyle = '#6a4a4d'; ctx.fillText('Subtotal:', 440, ty);
+            ctx.fillStyle = '#2a0d10'; ctx.fillText(`₹${subtotal}`, W - 50, ty);
+            if (discountVal > 0) {
+                ty += 22;
+                ctx.fillStyle = '#6a4a4d'; ctx.fillText(`Discount (${couponCode}):`, 440, ty);
+                ctx.fillStyle = '#1e8449'; ctx.fillText(`-₹${discountVal}`, W - 50, ty);
+            }
+            ty += 22; ctx.fillStyle = '#6a4a4d'; ctx.fillText('GST (5%):', 440, ty);
+            ctx.fillStyle = '#2a0d10'; ctx.fillText(`₹${gst}`, W - 50, ty);
+            ty += 22; ctx.fillStyle = '#6a4a4d'; ctx.fillText('Delivery fee:', 440, ty);
+            ctx.fillStyle = '#1e8449'; ctx.fillText('FREE', W - 50, ty);
+            ty += 32;
+            ctx.fillStyle = '#4a0710'; ctx.fillRect(300, ty - 20, W - 335, 30);
+            ctx.fillStyle = '#f1d98a'; ctx.font = "bold 13px 'Inter', sans-serif";
+            ctx.fillText('NET TOTAL PAYABLE:', 440, ty); ctx.fillText(`₹${grandTotal}`, W - 50, ty);
+
+            const fy = ty + 45;
+            ctx.strokeStyle = '#d4af37'; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(35, fy); ctx.lineTo(W - 35, fy); ctx.stroke(); ctx.setLineDash([]);
+            ctx.textAlign = 'center'; ctx.fillStyle = '#4a0710'; ctx.font = "bold 13px 'Inter', sans-serif";
+            ctx.fillText('Wishing you a sweet and joyful Christmas from OneBite!', W / 2, fy + 26);
+            ctx.fillStyle = '#6a4a4d'; ctx.font = "italic 10px 'Inter', sans-serif";
+            ctx.fillText('Please paste the copied receipt image in the WhatsApp chat.', W / 2, fy + 46);
+            ctx.fillStyle = '#a98622'; ctx.font = "bold 11px 'Inter', sans-serif";
+            ctx.fillText('POWERED BY MINIBOTIX', W / 2, fy + 72);
+
+            canvas.toBlob(async (blob) => {
+                try {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    showToast('Invoice copied! Paste (Ctrl+V) it in WhatsApp.');
+                } catch (err) { console.error('System clipboard write blocked:', err); }
+            }, 'image/png');
+            try {
+                const a = document.createElement('a');
+                a.download = `onebite_receipt_${orderId}.png`;
+                a.href = canvas.toDataURL('image/png');
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            } catch (err) { console.error('Local file download error:', err); }
+        }
+
+        function drawLogoOnCanvas(ctx, x, y, scale = 1) {
+            ctx.save();
+            ctx.translate(x, y); ctx.scale(scale, scale);
+            ctx.beginPath(); ctx.arc(90, 100, 55, 0, Math.PI * 2); ctx.lineWidth = 22; ctx.strokeStyle = '#000'; ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(30, 100); ctx.lineTo(150, 100); ctx.lineWidth = 10; ctx.stroke();
+            ctx.font = "900 68px 'Outfit', 'Inter', sans-serif"; ctx.fillStyle = '#000'; ctx.textAlign = 'left';
+            ctx.fillText('ne', 155, 90); ctx.fillText('\u0131te', 155, 152);
+            ctx.beginPath(); ctx.arc(166, 110, 9, 0, Math.PI * 2); ctx.fillStyle = '#ff7a00'; ctx.fill();
+            ctx.restore();
+        }
+
+        function triggerWhatsAppMessage(orderId, dateStr, name, phone, address, email, subtotal, couponCode, discountVal, gst, grandTotal) {
+            const destNumber = contactInfo.phone || '9150980305';
+            let msg = `*ONEBITE CHRISTMAS ORDER* 🎄\n============================\n`;
+            msg += `*Order ID:* #${orderId}\n*Date:* ${dateStr}\n============================\n\n`;
+            msg += `*Customer Details:*\n• Name: ${name}\n• Phone: +${phone}\n• Email: ${email}\n• Address: ${address}\n\n`;
+            msg += `*Basket Items:*\n`;
+            cart.forEach(item => {
+                const qtyTag = item.name.includes('Athirasam') ? ' (Pack of 10)' : '';
+                msg += `• ${item.name}${qtyTag}\n  ${item.qty} units × ₹${item.price} = *₹${item.price * item.qty}*\n`;
+            });
+            msg += `\n============================\n*Subtotal:* ₹${subtotal}\n`;
+            if (discountVal > 0) msg += `*Coupon Applied:* ${couponCode} (-₹${discountVal})\n`;
+            msg += `*GST Tax (5%):* ₹${gst}\n*Delivery Fee:* FREE\n*Grand Net Total: ₹${grandTotal}*\n============================\n\n`;
+            msg += `🙏 _Receipt image has been downloaded and copied to your clipboard. Please paste (Ctrl+V) it to attach it to this message._`;
+            window.open(`https://wa.me/${destNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        feedbackForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const msgBody = document.getElementById('feedbackMsg').value.trim();
+            const destEmail = contactInfo.email || 'minibotix@gmail.com';
+            window.location.href = `mailto:${destEmail}?subject=${encodeURIComponent('Feedback, Customer Support')}&body=${encodeURIComponent(msgBody)}`;
+            document.getElementById('feedbackMsg').value = '';
+            showToast('Opening email client...');
+        });
+    </script>
+</body>
+</html>
